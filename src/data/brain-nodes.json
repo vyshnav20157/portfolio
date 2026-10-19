@@ -1,0 +1,132 @@
+{
+  "categories": [
+    {
+      "id": "approach",
+      "label": "How I approach problems",
+      "lobe": "Frontal",
+      "color": "#4A5A3C"
+    },
+    {
+      "id": "vision",
+      "label": "Strengths in vision",
+      "lobe": "Occipital",
+      "color": "#4C6A85"
+    },
+    {
+      "id": "language",
+      "label": "Strengths in language",
+      "lobe": "Temporal",
+      "color": "#4C6A85"
+    },
+    {
+      "id": "views",
+      "label": "My views on AI",
+      "lobe": "Parietal",
+      "color": "#B5603C"
+    },
+    {
+      "id": "hobbies",
+      "label": "Hobbies and interests",
+      "lobe": "Cerebellum",
+      "color": "#C49A3A"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "baseline-first",
+      "category": "approach",
+      "title": "Logical thinking",
+      "body": "My first approach is a logical and analytical one. How best to solve a problem and why it exists in the first place."
+    },
+    {
+      "id": "approach-2",
+      "category": "approach",
+      "title": "Emotional thinking",
+      "body": "If that fails, I try to understand the problem from an emotional perspective. How does it affect people and what are their needs?"
+    },
+    {
+      "id": "approach-3",
+      "category": "approach",
+      "title": "Creative thinking",
+      "body": "If the logical and emotional approaches don't work, I try to think outside the box. What are some unconventional solutions that might work?"
+    },
+    {
+      "id": "reid",
+      "category": "vision",
+      "title": "Re-identification",
+      "body": "Matching the same vehicle across cameras, lifting retrieval mAP from 45.2% to 55.6% on VeRi-776.",
+      "project": "vehicle-reid"
+    },
+    {
+      "id": "medical",
+      "category": "vision",
+      "title": "Medical image grading",
+      "body": "Ordinal grading of retinal images, reaching a QWK of 0.8273.",
+      "project": "retinal-grading"
+    },
+    {
+      "id": "backbones",
+      "category": "vision",
+      "title": "CNNs vs transformers",
+      "body": "Comparing EfficientNet, ResNet and DeiT on 543 knife classes to see what actually generalises. ResNet-50 won with a test mAP of 0.531.",
+      "project": "knifehunter"
+    },
+    {
+      "id": "multimodal",
+      "category": "language",
+      "title": "Vision-language models",
+      "body": "Captioning 44,032 images with InternVL2.5 and Qwen2.5-VL, then testing with 28 controlled runs where a multimodal classifier's performance really comes from.",
+      "project": "trace-thesis"
+    },
+    {
+      "id": "dialects",
+      "category": "language",
+      "title": "Dialect-aware NLP",
+      "body": "Benchmarking 20+ sentiment and sarcasm models across Australian, Indian and British English, served from one dashboard.",
+      "project": "nlp-hub"
+    },
+    {
+      "id": "llm-docs",
+      "category": "language",
+      "title": "LLMs for code",
+      "body": "Peer-reviewed work comparing GPT-4, Bard, Llama 2 and others at generating code documentation.",
+      "project": "aiware-paper"
+    },
+    {
+      "id": "view-1",
+      "category": "views",
+      "title": "Pro-AI",
+      "body": "I am all-in and all for the usage of AI in a responsible and beneficial way. Learning how current AI models work, their limitations, and how to use them as an assistive tool to improve human productivity and creativity is my goal."
+    },
+    {
+      "id": "view-2",
+      "category": "views",
+      "title": "TODO",
+      "body": "TODO"
+    },
+    {
+      "id": "view-3",
+      "category": "views",
+      "title": "TODO",
+      "body": "TODO"
+    },
+    {
+      "id": "fantasy",
+      "category": "hobbies",
+      "title": "Robotics",
+      "body": "When the world has advanced to the point that JARVIS is a reality, why not build a Iron Man suit?"
+    },
+    {
+      "id": "hobby-2",
+      "category": "hobbies",
+      "title": "Video games",
+      "body": "If I'm not coding, I'm probably gaming. I love playing games that challenge my strategic thinking and problem-solving skills."
+    },
+    {
+      "id": "hobby-3",
+      "category": "hobbies",
+      "title": "TODO",
+      "body": "TODO"
+    }
+  ]
+}

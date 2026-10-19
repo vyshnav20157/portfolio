@@ -1,0 +1,117 @@
+[
+  {
+    "id": "vehicle-reid",
+    "object": "CCTV camera",
+    "title": "Vehicle re-identification pipeline",
+    "problem": "Match the same vehicle across different, non-overlapping CCTV cameras.",
+    "approach": "Trained MobileNetV3-Small, ResNet18 and VGG16 backbones on VeRi-776 with a joint cross-entropy and hard-mined triplet loss, then tuned backbone, learning rate, batch size and optimiser one at a time across 15+ reproducible runs, evaluating retrieval with mAP and CMC curves.",
+    "result": "Retrieval mAP 45.2% → 55.6% on VeRi-776",
+    "stack": [
+      "PyTorch",
+      "TorchVision",
+      "Metric learning",
+      "Triplet loss"
+    ],
+    "links": {
+      "github": "https://github.com/vyshnav20157/Vehicle-ReIdentification",
+      "writeup": null,
+      "demo": null
+    }
+  },
+  {
+    "id": "knifehunter",
+    "object": "Knife under a microscope",
+    "title": "KnifeHunter classification pipeline",
+    "problem": "Classify knife types from images, across 543 classes.",
+    "approach": "Built a multi-label classification pipeline with reproducible runs and checkpointing, and compared EfficientNet-B0, ResNet-50 and DeiT-Small across 12+ controlled experiments on augmentation, learning rate and batch size, selecting models by mAP.",
+    "result": "Test mAP 0.531 with ResNet-50",
+    "stack": [
+      "PyTorch",
+      "timm",
+      "EfficientNet",
+      "ResNet",
+      "DeiT"
+    ],
+    "links": {
+      "github": "https://github.com/vyshnav20157/Knife_Classification_and_Benchmarking",
+      "writeup": null,
+      "demo": null
+    }
+  },
+  {
+    "id": "retinal-grading",
+    "object": "Eye chart",
+    "title": "Retinal image grading",
+    "problem": "Grade the severity of diabetic retinopathy (five ordered grades) from retinal fundus images.",
+    "approach": "Trained an ImageNet-pretrained EfficientNet-B5 as a single-output ordinal regression model on 35,000+ Kaggle fundus images, then tuned the grade thresholds on validation data and added 16-pass test-time augmentation. Evaluated with quadratic weighted kappa, the standard metric for ordinal grading.",
+    "result": "QWK 0.8273 with EfficientNet-B5",
+    "stack": [
+      "PyTorch",
+      "timm",
+      "EfficientNet-B5",
+      "Medical imaging"
+    ],
+    "links": {
+      "github": "https://github.com/Tempest-Kohaku/Diabetic-Retinopathy-Grading-Group-34",
+      "writeup": null,
+      "demo": null
+    }
+  },
+  {
+    "id": "trace-thesis",
+    "object": "Meme corkboard",
+    "title": "MSc thesis extending TRACE",
+    "problem": "TRACE classifies hateful memes by scoring generated image captions alongside the image. Does it transfer to other tasks, and where does its performance actually come from?",
+    "approach": "Extended TRACE to three new datasets and four tasks (misogyny, humour, offensiveness and sarcasm) without changing its model code. Built a grounded captioning pipeline (RAM++, GroundingDINO, InternVL2.5 and Qwen2.5-VL) over 44,032 images, then ran a 28-run modality ablation tested with 84 paired, multiple-comparison-corrected significance tests.",
+    "result": "0.83 accuracy / 0.81 F1 on MMSD2.0 sarcasm",
+    "stack": [
+      "PyTorch",
+      "OpenCLIP",
+      "Vision-language models",
+      "GroundingDINO",
+      "Statistical testing"
+    ],
+    "links": {
+      "github": null,
+      "writeup": null,
+      "demo": null
+    }
+  },
+  {
+    "id": "nlp-hub",
+    "object": "Globe with speech bubbles",
+    "title": "NLP Hub",
+    "problem": "Benchmark sentiment and sarcasm models across English dialects, and serve them in one place.",
+    "approach": "Benchmarked 20+ models on BESSTIE (Australian, Indian and British English), from TF-IDF baselines to fine-tuned ALBERT, DistilBERT and RoBERTa and a LoRA-tuned TinyLlama-1.1B, across 3×3 cross-variety experiments. Served them through a Dockerised Flask dashboard with lazy-loaded Hugging Face pipelines.",
+    "result": "Sentiment macro-F1 up to 0.9523 with RoBERTa",
+    "stack": [
+      "HuggingFace",
+      "PEFT / LoRA",
+      "Flask",
+      "Docker"
+    ],
+    "links": {
+      "github": null,
+      "writeup": null,
+      "demo": "https://huggingface.co/spaces/vyshnav112233/NLP-Hub"
+    }
+  },
+  {
+    "id": "aiware-paper",
+    "object": "Bound journal",
+    "title": "LLMs for code documentation (ACM AIWare 2024)",
+    "problem": "How well can large language models document code?",
+    "approach": "Compared GPT-3.5, GPT-4, Bard, Llama 2 and StarChat on accuracy, completeness, relevance, understandability, readability and generation time, using a checklist-based assessment to reduce subjectivity.",
+    "result": "Peer-reviewed, ACM AIware 2024",
+    "stack": [
+      "LLMs",
+      "Software engineering",
+      "Evaluation"
+    ],
+    "links": {
+      "github": null,
+      "writeup": "https://doi.org/10.1145/3664646.3664765",
+      "demo": null
+    }
+  }
+]

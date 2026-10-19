@@ -1,0 +1,89 @@
+@import "tailwindcss";
+
+@theme {
+  /* Ivory world: hero, brain, about, nav */
+  --color-ivory: #FAF7F0;
+  --color-eggshell: #F0EAD6;
+  --color-ink: #1F1D1A;
+  --color-stone: #6B655C;
+  --color-sand: #D9D1BF;
+  --color-olive: #4A5A3C;
+
+  /* Brain node categories */
+  --color-slate: #4C6A85;
+  --color-terracotta: #B5603C;
+  --color-mustard: #C49A3A;
+
+  /* Projects room only, never used in the ivory world */
+  --color-violet: #1B1033;
+  --color-cyan: #2EF2FF;
+  --color-magenta: #FF2E9A;
+  --color-lime: #C6FF3A;
+  --color-tangerine: #FF8A2B;
+
+  --font-serif: "Fraunces", "Instrument Serif", Georgia, serif;
+  --font-sans: "Inter", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+
+  --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    scroll-padding-top: 5rem;
+  }
+  body {
+    @apply bg-ivory text-ink font-sans antialiased;
+    font-size: 17px;
+    line-height: 1.6;
+  }
+  h1, h2, h3 {
+    @apply font-serif;
+    line-height: 1.15;
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-olive);
+    outline-offset: 3px;
+  }
+  .room :focus-visible {
+    outline-color: var(--color-cyan);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+@keyframes fade-up {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: none; }
+}
+.animate-fade-up {
+  animation: fade-up 600ms var(--ease-out-soft) both;
+}
+
+@keyframes pulse-soft {
+  0%, 100% { transform: scale(1); opacity: 0.9; }
+  50% { transform: scale(1.15); opacity: 1; }
+}
+
+@keyframes fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes slide-in {
+  from { transform: translateX(100%); }
+  to { transform: none; }
+}
+
+@keyframes shard-float {
+  0%, 100% { transform: translateY(0) rotate(var(--r, 0deg)); }
+  50% { transform: translateY(-6px) rotate(calc(var(--r, 0deg) + 4deg)); }
+}

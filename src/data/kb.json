@@ -1,0 +1,95 @@
+{
+ "model": null,
+ "chunks": [
+  {
+   "id": "education-0",
+   "source": "education.md",
+   "title": "Education",
+   "text": "I did my Bachelors of Technology at IIIT Delhi, majoring in Computer Science and Engineering from 2020 to 2024. Along the way I took modules in data structures and algorithms, databases, computer networks, information retrieval, data science, probability and statistics, HCI and ethics in AI.\n\nMost recently I completed an MSc in Artificial Intelligence at the University of Surrey (September 2025 to September 2026). My modules covered natural language processing, computer vision and pattern recognition, advanced computer vision, advanced deep learning, fundamentals of machine learning, applied machine learning and people-centred AI. My MSc thesis extended TRACE, supervised by Dr. Diptesh Kanojia."
+  },
+  {
+   "id": "experience-0",
+   "source": "experience.md",
+   "title": "Web developer at CoSy Labs",
+   "text": "From August to December 2023 I was a web developer at CoSy Labs, IIIT Delhi. I revitalised a professor's lab website, cut its network latency by 70% by changing media formats, and built an event page that drew 200+ guests and high-profile speakers."
+  },
+  {
+   "id": "experience-1",
+   "source": "experience.md",
+   "title": "Earlier projects at IIIT Delhi",
+   "text": "Before moving into ML I built FoodTrack, an Android app in Java that gave real-time nutritional information and cooking instructions by pulling from several APIs. I also built FitMatch, a fitness-meets-dating web app with personalised workouts and swipe-based matching, using HTML, CSS, Python and MySQL, and a replica of the Will Hero game in Java and JavaFX."
+  },
+  {
+   "id": "experience-2",
+   "source": "experience.md",
+   "title": "Hackathons and volunteering",
+   "text": "I won first place at an intra-college hackathon run by the WIE and BYLD clubs at IIIT Delhi, and was a finalist at an innovative product design hackathon. I was a student mentor for first-year students at IIIT Delhi, volunteered teaching computer science to underprivileged school students with the Sampooran Saksharta NGO, and helped organise and host two events at the IIIT Delhi cultural fest."
+  },
+  {
+   "id": "interests-0",
+   "source": "interests.md",
+   "title": "Interests and hobbies",
+   "text": "Outside work I'm into robotics, scripting and automating things, and video games.\n\nBack in high school in Qatar I won first place in the Senior Open category of the Qatar National Scratch Coding Competition two years running."
+  },
+  {
+   "id": "journey-0",
+   "source": "journey.md",
+   "title": "My journey",
+   "text": "I grew up in Qatar.\n\nI moved to India for university and did my BTech at IIIT Delhi.\n\nThen I moved to the UK for an MSc in Artificial Intelligence at the University of Surrey, and I'm still based here."
+  },
+  {
+   "id": "next-and-contact-0",
+   "source": "next-and-contact.md",
+   "title": "What I'm looking for and how to reach me",
+   "text": "I'm looking for AI/ML engineering roles in the UK, across NLP, computer vision and generative AI, and I'm available to start immediately. I'm eligible to work full-time in the UK for two years without sponsorship, on the Graduate (post-study work) visa.\n\nThe best way to reach me is email, at vyshnav13579@gmail.com. You can also find me on LinkedIn at linkedin.com/in/vyshnav-vijay and on GitHub at github.com/vyshnav20157. My CV is linked at the top of the page."
+  },
+  {
+   "id": "projects-language-0",
+   "source": "projects-language.md",
+   "title": "MSc thesis",
+   "text": "For my MSc thesis at Surrey, supervised by Dr. Diptesh Kanojia, I extended TRACE, a multimodal classifier built for hateful memes that picks the most useful of several generated image captions and fuses it with the image through CLIP. I took it to three new datasets and four tasks: misogyny (MAMI), humour and offensiveness (Memotion 1.0) and sarcasm (MMSD2.0), without changing its model code so the results stay comparable to the original.\n\nI built a fully local captioning pipeline: RAM++ tags each image, GroundingDINO finds the objects, and a vision-language model (InternVL2.5-8B, and later Qwen2.5-VL-7B) writes a short grounded caption, with prompts written so a caption can't leak the label. It captioned 44,032 images, resumably and safely in parallel.\n\nThen I ran a 28-run modality ablation, from image-only up to the full caption-scoring pipeline, and compared every pair with paired significance tests (McNemar and a 10,000-resample bootstrap I vectorised from about 14 seconds to 0.05 seconds per comparison), corrected across 84 comparisons.\n\nThe result is an honest, qualified negative. On MMSD2.0 sarcasm the full pipeline reaches 0.83 accuracy and 0.81 sarcastic-class F1, but that's statistically level with simply using the tweet text, and elsewhere simpler single-caption setups match or beat it. I also found that captions improve ranking but hurt calibration at the fixed 0.5 threshold."
+  },
+  {
+   "id": "projects-language-1",
+   "source": "projects-language.md",
+   "title": "NLP Hub",
+   "text": "NLP Hub brings HuggingFace pipelines together behind one interface, with dialect-aware handling for text that doesn't follow standard language. It's a Dockerised Flask dashboard for sentiment analysis and sarcasm detection, with lazy-loaded, cached models, and it's live on Hugging Face Spaces.\n\nBehind it I benchmarked 20+ models on BESSTIE, which covers Australian, Indian and British English: TF-IDF baselines with logistic regression, SVM and random forests, fine-tuned ALBERT, DistilBERT and RoBERTa, and TinyLlama-1.1B tuned with LoRA. Across 3×3 cross-variety experiments RoBERTa reached a sentiment macro-F1 of up to 0.9523, and TinyLlama with LoRA reached a sarcasm macro-F1 of up to 0.7724."
+  },
+  {
+   "id": "projects-vision-0",
+   "source": "projects-vision.md",
+   "title": "Vehicle re-identification",
+   "text": "I built a vehicle re-identification pipeline that matches the same vehicle across different CCTV cameras, trained on the VeRi-776 benchmark with a joint cross-entropy and hard-mined triplet loss and evaluated as retrieval with mAP and CMC curves. I compared MobileNetV3-Small, ResNet18 and VGG16 backbones, then tuned learning rate, batch size and optimiser one at a time across 15+ reproducible runs.\n\nThat lifted retrieval mAP from 45.2% to 55.6%, about a 23% relative gain. ResNet18 beat VGG16 by 33 points of mAP, so architecture mattered more than parameter count, and vanilla SGD cost 40 points against AMSGrad at the same learning rate. A batch size of 512 also trained about 20% faster. The code is at github.com/vyshnav20157/Vehicle-ReIdentification."
+  },
+  {
+   "id": "projects-vision-1",
+   "source": "projects-vision.md",
+   "title": "KnifeHunter",
+   "text": "KnifeHunter is a multi-label knife classification pipeline over 543 classes. I compared EfficientNet-B0, ResNet-50 and DeiT-Small in the same pipeline across 12+ controlled experiments to see how CNNs and vision transformers stack up on the task.\n\nResNet-50 won, reaching a test mAP of 0.531 with an optimised batch size. Tuning the learning rate lifted ResNet-50 from 0.472 to 0.509, and horizontal flips improved DeiT from 0.458 to 0.475."
+  },
+  {
+   "id": "projects-vision-2",
+   "source": "projects-vision.md",
+   "title": "Retinal image grading",
+   "text": "I worked on grading retinal images by diabetic retinopathy severity, across five grades from no DR to proliferative, using 35,000+ fundus images from Kaggle. I trained an ImageNet-pretrained EfficientNet-B5 as a single-output ordinal regression model with sample-weighted MSE, AdamW, gradient accumulation and warmup cosine scheduling, and also explored DeiT, ConvNeXt-Tiny, MobileNetV2 and a hybrid EfficientNet-B4 plus Swin model. Tuning the grade thresholds on validation data and adding 16-pass test-time augmentation took the EfficientNet-B5 to a quadratic weighted kappa of 0.8273. QWK suits this task because the grades are ordered, so a prediction that's one grade off counts as less wrong than one that's three grades off."
+  },
+  {
+   "id": "publication-0",
+   "source": "publication.md",
+   "title": "My publication",
+   "text": "I co-authored a peer-reviewed paper, \"A Comparative Analysis of Large Language Models for Code Documentation Generation\", published on 10 July 2024 at AIware 2024, the 1st ACM International Conference on AI-Powered Software (pages 65 to 73). My co-authors were Shubhang Shekhar Dvivedi, Sai Leela Rahul Pujari, Shoumik Lodh and Dhruv Kumar.\n\nWe compared GPT-3.5, GPT-4, Bard, Llama 2 and StarChat at generating code documentation, scoring accuracy, completeness, relevance, understandability, readability and time taken with a checklist-based assessment to reduce subjectivity. Barring StarChat, every model beat the original documentation. The closed-source models (GPT-3.5, GPT-4 and Bard) outperformed the open ones (Llama 2 and StarChat), GPT-4 was the slowest, and file-level documentation was considerably worse than inline and function-level documentation.\n\nThe DOI is 10.1145/3664646.3664765."
+  },
+  {
+   "id": "skills-0",
+   "source": "skills.md",
+   "title": "Skills and tools",
+   "text": "I work mostly in Python and PyTorch, with NumPy, pandas, scikit-learn and Matplotlib for data work. On the vision side I've used CNNs like EfficientNet, ResNet, ConvNeXt, MobileNet and VGG, vision transformers like DeiT and Swin, and timm and TorchVision, with techniques such as transfer learning, test-time augmentation, ordinal regression and metric learning with triplet loss. On the language side I work with HuggingFace Transformers, fine-tuning BERT-style models like RoBERTa and DistilBERT and LoRA fine-tuning of small LLMs with PEFT.\n\nFor multimodal work I've used OpenCLIP, the InternVL2.5 and Qwen2.5-VL vision-language models, GroundingDINO and RAM++, and I've designed caption prompts for VLMs.\n\nOn the engineering side I use Git, Docker, Flask, conda, Jupyter and Linux GPU servers, and I care about reproducible pipelines and proper evaluation: ablation design, calibration and threshold analysis, and statistical significance testing. I've also used MySQL, Java and HTML/CSS in earlier projects, and I write in LaTeX."
+  },
+  {
+   "id": "this-site-0",
+   "source": "this-site.md",
+   "title": "How this site and chatbot were built",
+   "text": "I built this site myself as a static React app with Vite and Tailwind CSS, and there's no backend. Everything heavy is either pre-rendered or runs in your browser.\n\nThe chatbot answers only from a knowledge base I wrote about myself. A script splits it into short chunks. When you ask a question, the bot finds the chunks that match it best and answers from those. That keeps it accurate, and it costs nothing to host."
+  }
+ ]
+}
