@@ -1,7 +1,7 @@
 # Portfolio
 
-My portfolio site: a journey hero, a projects room, a brain to pick, and a chatbot that runs in the browser.
-Static React (Vite + Tailwind), no backend. See `Portfolio Website Build Plan.md` for the full design.
+My portfolio site: a 3D brain to pick, a journey through Qatar, India and the UK, and a chatbot that runs in the browser.
+Static React (Vite + Tailwind + three.js), no backend. `Portfolio Website Build Plan.md` is the plan for the first version.
 
 ## Run it
 
@@ -19,9 +19,10 @@ later semantic-search phase. Without it, it writes text chunks only, which is al
 
 | What | File |
 | --- | --- |
-| Name, links, bio, education, publication, hero settings | `src/data/site.json` |
-| Projects (room and list view) | `src/data/projects.json` |
-| Brain nodes and categories | `src/data/brain-nodes.json` |
+| Name, links, bio, education, publication | `src/data/site.json` |
+| Projects (facts page for now, until the new section exists) | `src/data/projects.json` |
+| Thoughts on the brain: text, lobe, position, chatbot question | `src/data/brain-nodes.json` |
+| The journey: countries and what happened in each | `src/data/journey.json` |
 | Chatbot suggested prompts and answers | `src/data/chat.json` |
 | Chatbot knowledge base | `kb/*.md`, then `npm run kb` |
 | CV | `public/CV.pdf` |
@@ -45,11 +46,17 @@ For a custom domain, add `public/CNAME` containing the domain.
 - [ ] Add `public/og.png` (1200 x 630) and change `og:image` in `index.html` to the full https URL
 - [ ] Fill the TODOs: `grep -rn TODO src/data kb`
 
+## How the 3D works
+
+- `src/scene/stage.js` draws one canvas behind the whole page. The same 5,876 nodes form the brain and the globe.
+- `public/models/scene.bin` holds the mesh. The cortex is FreeSurfer's fsaverage5 brain, so keep
+  `public/models/LICENSE.txt` next to it. `scripts/build_scene.py` rebuilds it.
+- `src/sections/Journey.jsx` turns scroll position into where the globe, plane and paper figure are.
+- `src/lib/splash.js` keeps the splash up until the 3D code, mesh and fonts are in, for 9 seconds at most.
+- Without WebGL the brain is missing but every thought still opens from the list.
+
 ## Upgrading later
 
-- **Hero video:** drop the files into `public/hero/` (`journey.webm`, `journey.mp4`, `journey-mobile.webm`,
-  `journey-mobile.mp4`, `poster.jpg`, `final.jpg`) and set `hero.video` to `true` in `site.json`.
-- **3D room / brain:** add them as lazily loaded components inside `ProjectsRoom.jsx` and `Brain.jsx`, keeping the
-  current grids as the list view and mobile fallback. Both read the same JSON.
-- **LLM chatbot:** the chat UI calls one `answer()` function in `AboutChat.jsx`. Swap it for a transformers.js
+- **Projects section:** not designed yet. The content is ready in `src/data/projects.json`.
+- **LLM chatbot:** the chat UI calls one `answer()` function in `AskMe.jsx`. Swap it for a transformers.js
   web worker that uses the vectors in `kb.json`, and keep keyword retrieval as the no-WebGPU fallback.

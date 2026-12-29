@@ -37,13 +37,6 @@ export const DownloadIcon = (p) => (
   </svg>
 )
 
-export const ReplayIcon = (p) => (
-  <svg {...base} {...p}>
-    <path d="M3 12a9 9 0 1 0 3-6.7L3 8" />
-    <path d="M3 3v5h5" />
-  </svg>
-)
-
 export const CloseIcon = (p) => (
   <svg {...base} {...p}>
     <path d="M18 6 6 18M6 6l12 12" />

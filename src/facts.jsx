@@ -13,22 +13,22 @@ function Facts() {
   const linkedin = filled(site.linkedin)
 
   return (
-    <main className="mx-auto max-w-3xl px-5 py-12 print:py-0 [&_h2]:mt-10 [&_h2]:border-b [&_h2]:border-sand [&_h2]:pb-1 [&_h2]:text-2xl">
-      <a href={asset('')} className="text-sm text-stone hover:text-olive print:hidden">
+    <main className="mx-auto max-w-3xl px-5 py-12 print:py-0 [&_h2]:mt-10 [&_h2]:border-b [&_h2]:border-rust [&_h2]:pb-1 [&_h2]:text-2xl">
+      <a href={asset('')} className="text-sm text-ash hover:text-ember print:hidden">
         ← Back to the full site
       </a>
 
       <header className="mt-6">
         <h1 className="text-4xl font-semibold">{site.name}</h1>
-        <p className="mt-1 text-lg text-stone">{site.title}</p>
+        <p className="mt-1 text-lg text-ash">{site.title}</p>
         <p className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-sm">
-          <a href={`mailto:${site.email}`} className="text-olive underline underline-offset-2">
+          <a href={`mailto:${site.email}`} className="text-ember underline underline-offset-2">
             {site.email}
           </a>
           <span>{site.location}</span>
-          {github && <a href={github} className="text-olive underline underline-offset-2">GitHub</a>}
-          {linkedin && <a href={linkedin} className="text-olive underline underline-offset-2">LinkedIn</a>}
-          <a href={asset(site.cv)} download className="text-olive underline underline-offset-2 print:hidden">
+          {github && <a href={github} className="text-ember underline underline-offset-2">GitHub</a>}
+          {linkedin && <a href={linkedin} className="text-ember underline underline-offset-2">LinkedIn</a>}
+          <a href={asset(site.cv)} download className="text-ember underline underline-offset-2 print:hidden">
             Download CV (PDF)
           </a>
         </p>
@@ -43,7 +43,7 @@ function Facts() {
         {site.education.map((e) => (
           <li key={e.school}>
             <strong className="font-semibold">{e.degree}</strong>, {e.school}
-            {filled(e.years) && <span className="text-stone"> · {e.years}</span>}
+            {filled(e.years) && <span className="text-ash"> · {e.years}</span>}
           </li>
         ))}
       </ul>
@@ -54,7 +54,7 @@ function Facts() {
         {filled(pub.title) && '. '}
         {pub.venue}. {pub.summary}{' '}
         {filled(pub.url) && (
-          <a href={pub.url} className="text-olive underline underline-offset-2">
+          <a href={pub.url} className="text-ember underline underline-offset-2">
             Read it here.
           </a>
         )}
@@ -69,14 +69,14 @@ function Facts() {
           return (
             <li key={p.id} className="break-inside-avoid">
               <strong className="font-semibold">{p.title}</strong>
-              {result && <span className="text-olive"> · {result}</span>}
-              {problem && <p className="text-[15px] text-stone">{problem}</p>}
-              <p className="text-sm text-stone">
+              {result && <span className="text-ember"> · {result}</span>}
+              {problem && <p className="text-[15px] text-ash">{problem}</p>}
+              <p className="text-sm text-ash">
                 {p.stack.join(', ')}
                 {github && (
                   <>
                     {' · '}
-                    <a href={github} className="text-olive underline underline-offset-2">
+                    <a href={github} className="text-ember underline underline-offset-2">
                       Code
                     </a>
                   </>

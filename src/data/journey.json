@@ -1,0 +1,119 @@
+{
+  "intro": {
+    "title": "How I got here",
+    "body": "Three countries, two degrees and one paper plane. Keep scrolling and come along."
+  },
+  "stops": [
+    {
+      "id": "qatar",
+      "city": "doha",
+      "country": "Qatar",
+      "years": "Until 2020",
+      "line": "Where I grew up",
+      "heading": "What I carry from Qatar",
+      "parts": [
+        {
+          "id": "home",
+          "label": "Home",
+          "title": "Growing up in Qatar",
+          "body": "I grew up here because my cool dad worked as a Maintenance and Safety Supervisor at QatarEnergy LNG, the world's largest producer of liquefied natural gas."
+        },
+        {
+          "id": "childhood",
+          "label": "Childhood",
+          "title": "TODO: a memory from childhood in Qatar",
+          "body": "TODO: a line or two on childhood there, and what got you into computers."
+        },
+        {
+          "id": "red",
+          "label": "What stayed",
+          "title": "The colour red",
+          "body": "I love red because it's strong and intense, and because it reminds me of Qatar's maroon. You can probably tell."
+        }
+      ]
+    },
+    {
+      "id": "india",
+      "city": "delhi",
+      "country": "India",
+      "years": "2020 to 2024",
+      "line": "Where I learned to build",
+      "heading": "What I did in India",
+      "parts": [
+        {
+          "id": "btech",
+          "label": "Studied",
+          "title": "BTech in Computer Science, IIIT Delhi",
+          "when": "Aug 2020 to May 2024",
+          "body": "Algorithms, databases, networks, information retrieval, data science, HCI and ethics in AI."
+        },
+        {
+          "id": "cosy",
+          "label": "Worked",
+          "title": "Web developer at CoSy Labs",
+          "when": "Aug to Dec 2023",
+          "body": "I revamped a professor's lab website, cut its network latency by 70% by changing media formats, and built an event page that drew more than 200 guests."
+        },
+        {
+          "id": "paper",
+          "label": "Published",
+          "title": "A peer-reviewed paper at ACM AIware 2024",
+          "when": "July 2024",
+          "body": "With four co-authors, I compared GPT-3.5, GPT-4, Bard, Llama 2 and StarChat at writing code documentation. Every model except StarChat beat the original docs.",
+          "link": { "label": "Read the paper", "url": "https://doi.org/10.1145/3664646.3664765" }
+        },
+        {
+          "id": "built",
+          "label": "Built",
+          "title": "First apps",
+          "when": "2021 to 2023",
+          "body": "FoodTrack, an Android app for nutrition and recipes. FitMatch, where fitness meets dating. And a replica of the game Will Hero in Java."
+        },
+        {
+          "id": "campus",
+          "label": "Joined in",
+          "title": "Around campus",
+          "body": "I won an intra-college hackathon, mentored first-years, taught computer science to school students with the Sampooran Saksharta NGO, and helped run two events at the cultural fest."
+        }
+      ]
+    },
+    {
+      "id": "uk",
+      "city": "guildford",
+      "country": "United Kingdom",
+      "years": "2025 to now",
+      "line": "Where I went deep on AI",
+      "heading": "What I did in the UK",
+      "parts": [
+        {
+          "id": "msc",
+          "label": "Studied",
+          "title": "MSc in Artificial Intelligence, University of Surrey",
+          "when": "Sept 2025 to Sept 2026",
+          "body": "Natural language processing, computer vision, deep learning, applied machine learning and people-centred AI, in Guildford."
+        },
+        {
+          "id": "thesis",
+          "label": "Researched",
+          "title": "A thesis with an honest answer",
+          "when": "2026",
+          "body": "I took TRACE, a classifier built for hateful memes, to sarcasm, misogyny, humour and offensiveness. That meant captioning 44,032 images and running 28 controlled experiments to find where its performance really comes from. Often, simpler setups matched it."
+        },
+        {
+          "id": "why",
+          "label": "Why here",
+          "title": "TODO: why the UK",
+          "body": "TODO: why you chose the UK, and what life here is like."
+        },
+        {
+          "id": "next",
+          "label": "Next",
+          "title": "The next stop is a job",
+          "when": "Available now",
+          "body": "I'm looking for AI and ML engineering roles in the UK, across NLP, computer vision and generative AI. I can work full-time for two years without sponsorship on the Graduate visa.",
+          "link": { "label": "Email me", "url": "mailto:vyshnav13579@gmail.com" }
+        }
+      ]
+    }
+  ]
+}

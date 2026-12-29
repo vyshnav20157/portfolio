@@ -1,89 +1,131 @@
 @import "tailwindcss";
 
 @theme {
-  /* Ivory world: hero, brain, about, nav */
-  --color-ivory: #FAF7F0;
-  --color-eggshell: #F0EAD6;
-  --color-ink: #1F1D1A;
-  --color-stone: #6B655C;
-  --color-sand: #D9D1BF;
-  --color-olive: #4A5A3C;
+  /* One dark world, every neutral pulled towards red. */
+  --color-night: #120708;
+  --color-coal: #1d0d0f;
+  --color-rust: #3b1c20;
+  --color-ash: #b79f9a;
+  --color-bone: #f4e9e4;
+  --color-maroon: #8a1538;
+  --color-ember: #ff5147;
 
-  /* Brain node categories */
-  --color-slate: #4C6A85;
-  --color-terracotta: #B5603C;
-  --color-mustard: #C49A3A;
-
-  /* Projects room only, never used in the ivory world */
-  --color-violet: #1B1033;
-  --color-cyan: #2EF2FF;
-  --color-magenta: #FF2E9A;
-  --color-lime: #C6FF3A;
-  --color-tangerine: #FF8A2B;
-
-  --font-serif: "Fraunces", "Instrument Serif", Georgia, serif;
+  --font-serif: "Fraunces", Georgia, serif;
   --font-sans: "Inter", system-ui, sans-serif;
-  --font-mono: "JetBrains Mono", ui-monospace, monospace;
 
   --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 @layer base {
   html {
-    scroll-behavior: smooth;
-    scroll-padding-top: 5rem;
+    color-scheme: dark;
   }
   body {
-    @apply bg-ivory text-ink font-sans antialiased;
+    @apply bg-night text-bone font-sans antialiased;
     font-size: 17px;
     line-height: 1.6;
   }
   h1, h2, h3 {
     @apply font-serif;
-    line-height: 1.15;
+    font-weight: 300;
+    line-height: 1.08;
+    letter-spacing: -0.015em;
+    text-wrap: balance;
   }
+  p { text-wrap: pretty; }
+  button, a { cursor: pointer; }
+  ::selection { background: var(--color-maroon); color: var(--color-bone); }
   :focus-visible {
-    outline: 2px solid var(--color-olive);
+    outline: 2px solid var(--color-ember);
     outline-offset: 3px;
-  }
-  .room :focus-visible {
-    outline-color: var(--color-cyan);
   }
 }
 
+/* The facts page prints as black on white. */
+@media print {
+  :root {
+    --color-night: #fff;
+    --color-coal: #fff;
+    --color-rust: #ccc;
+    --color-ash: #444;
+    --color-bone: #111;
+    --color-ember: #8a1538;
+    color-scheme: light;
+  }
+  html { background: #fff !important; }
+}
+
+/* Landing text waits for the brain to finish waking up. */
+.wake {
+  opacity: 0;
+  transform: translateY(14px);
+  transition: opacity 900ms var(--ease-out-soft), transform 900ms var(--ease-out-soft);
+}
+.awake .wake {
+  opacity: 1;
+  transform: none;
+  transition-delay: calc(900ms + var(--i, 0) * 110ms);
+}
+
+/* A thought on the brain. The stage moves it, this draws it. */
+.hub {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 44px;
+  height: 44px;
+  margin: -22px 0 0 -22px;
+  display: grid;
+  place-items: center;
+  opacity: 0;
+  will-change: transform;
+}
+.hub::before {
+  content: "";
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: var(--c);
+  box-shadow: 0 0 0 3px #120708aa, 0 0 18px 5px color-mix(in srgb, var(--c) 55%, transparent);
+  transition: scale 300ms var(--ease-out-soft);
+}
+.hub:hover::before, .hub[data-on="true"]::before { scale: 1.7; }
+.hub span {
+  position: absolute;
+  left: 34px;
+  white-space: nowrap;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--color-bone);
+  text-shadow: 0 0 6px #120708, 0 0 12px #120708, 0 1px 2px #120708;
+  opacity: 0;
+  transition: opacity 250ms;
+  pointer-events: none;
+}
+.hub[data-side="left"] span { left: auto; right: 34px; }
+.hub:hover span, .hub[data-near="true"] span { opacity: 1; }
+/* Small brains get one label at a time, the list below names the rest. */
+@media (max-width: 1023px) {
+  .hub[data-on="false"] span { opacity: 0; }
+}
+
+@keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes rise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+@keyframes rain { to { transform: translate(-60px, 260px); } }
+@keyframes bob { 50% { transform: translateY(3px) rotate(-1.2deg); } }
+@keyframes wave { 0%, 100% { transform: rotate(-140deg); } 50% { transform: rotate(-168deg); } }
+@keyframes twinkle { 50% { opacity: 0.35; } }
+
 @media (prefers-reduced-motion: reduce) {
-  html { scroll-behavior: auto; }
   *, *::before, *::after {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
+    transition-delay: 0s !important;
   }
 }
 
-@keyframes fade-up {
-  from { opacity: 0; transform: translateY(12px); }
-  to { opacity: 1; transform: none; }
-}
-.animate-fade-up {
-  animation: fade-up 600ms var(--ease-out-soft) both;
-}
-
-@keyframes pulse-soft {
-  0%, 100% { transform: scale(1); opacity: 0.9; }
-  50% { transform: scale(1.15); opacity: 1; }
-}
-
-@keyframes fade-in {
-  from { opacity: 0; }
-  to { opacity: 1; }
-}
-
-@keyframes slide-in {
-  from { transform: translateX(100%); }
-  to { transform: none; }
-}
-
-@keyframes shard-float {
-  0%, 100% { transform: translateY(0) rotate(var(--r, 0deg)); }
-  50% { transform: translateY(-6px) rotate(calc(var(--r, 0deg) + 4deg)); }
-}
+/* On arrival in the UK the paper figure stops and waves. */
+.waver { transform: rotate(calc(var(--step, 0) * -26deg)); }
+[data-there="true"] .waver { animation: wave 700ms ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) { [data-there="true"] .waver { transform: rotate(-150deg); animation: none; } }

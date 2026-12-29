@@ -1,132 +1,161 @@
 {
   "categories": [
-    {
-      "id": "approach",
-      "label": "How I approach problems",
-      "lobe": "Frontal",
-      "color": "#4A5A3C"
-    },
-    {
-      "id": "vision",
-      "label": "Strengths in vision",
-      "lobe": "Occipital",
-      "color": "#4C6A85"
-    },
-    {
-      "id": "language",
-      "label": "Strengths in language",
-      "lobe": "Temporal",
-      "color": "#4C6A85"
-    },
-    {
-      "id": "views",
-      "label": "My views on AI",
-      "lobe": "Parietal",
-      "color": "#B5603C"
-    },
-    {
-      "id": "hobbies",
-      "label": "Hobbies and interests",
-      "lobe": "Cerebellum",
-      "color": "#C49A3A"
-    }
+    { "id": "approach", "label": "How I approach problems", "lobe": "Frontal", "color": "#FF5147" },
+    { "id": "views", "label": "My views on AI", "lobe": "Parietal", "color": "#FFE3D6" },
+    { "id": "vision", "label": "Strengths in vision", "lobe": "Occipital", "color": "#FFB45E" },
+    { "id": "language", "label": "Strengths in language", "lobe": "Temporal", "color": "#FF8DB4" },
+    { "id": "hobbies", "label": "Hobbies and interests", "lobe": "Cerebellum", "color": "#D59BFF" }
   ],
   "nodes": [
     {
-      "id": "baseline-first",
+      "id": "logical",
       "category": "approach",
       "title": "Logical thinking",
-      "body": "My first approach is a logical and analytical one. How best to solve a problem and why it exists in the first place."
+      "body": "My first approach is a logical and analytical one. How best to solve a problem and why it exists in the first place.",
+      "at": [-42, 38, 18]
     },
     {
-      "id": "approach-2",
+      "id": "emotional",
       "category": "approach",
       "title": "Emotional thinking",
-      "body": "If that fails, I try to understand the problem from an emotional perspective. How does it affect people and what are their needs?"
+      "body": "If that fails, I try to understand the problem from an emotional perspective. How does it affect people and what are their needs?",
+      "at": [-30, 60, -4]
     },
     {
-      "id": "approach-3",
+      "id": "creative",
       "category": "approach",
       "title": "Creative thinking",
-      "body": "If the logical and emotional approaches don't work, I try to think outside the box. What are some unconventional solutions that might work?"
+      "body": "If the logical and emotional approaches don't work, I try to think outside the box. What are some unconventional solutions that might work?",
+      "at": [-28, 26, 54]
     },
     {
-      "id": "reid",
+      "id": "evidence",
+      "category": "approach",
+      "title": "Evidence over hunches",
+      "body": "I care about proper evaluation: ablations, calibration and significance tests. If a simpler setup does just as well, I want to know.",
+      "ask": "What was your MSc thesis about?",
+      "at": [40, 40, 20]
+    },
+    {
+      "id": "reproducible",
+      "category": "approach",
+      "title": "Reproducible runs",
+      "body": "I change one thing at a time and keep every run repeatable, so I can say what made the difference.",
+      "ask": "Tell me about your vehicle re-identification project",
+      "at": [30, 20, 56]
+    },
+    {
+      "id": "cnn-vit",
       "category": "vision",
-      "title": "Re-identification",
-      "body": "Matching the same vehicle across cameras, lifting retrieval mAP from 45.2% to 55.6% on VeRi-776.",
-      "project": "vehicle-reid"
+      "title": "CNNs and transformers",
+      "body": "I've worked with CNNs like EfficientNet, ResNet, ConvNeXt, MobileNet and VGG, and with vision transformers like DeiT and Swin.",
+      "ask": "Tell me about KnifeHunter",
+      "at": [-40, -80, 2]
     },
     {
-      "id": "medical",
+      "id": "metric-learning",
       "category": "vision",
-      "title": "Medical image grading",
-      "body": "Ordinal grading of retinal images, reaching a QWK of 0.8273.",
-      "project": "retinal-grading"
+      "title": "Metric learning",
+      "body": "Teaching a model what counts as similar, using triplet loss, so it can recognise the same thing when it sees it again.",
+      "ask": "Tell me about your vehicle re-identification project",
+      "at": [-12, -92, 34]
     },
     {
-      "id": "backbones",
+      "id": "ordinal",
       "category": "vision",
-      "title": "CNNs vs transformers",
-      "body": "Comparing EfficientNet, ResNet and DeiT on 543 knife classes to see what actually generalises. ResNet-50 won with a test mAP of 0.531.",
-      "project": "knifehunter"
+      "title": "When order matters",
+      "body": "Some labels are a scale. Ordinal regression lets a model know that one grade off is less wrong than three grades off.",
+      "ask": "Tell me about your retinal image grading",
+      "at": [36, -80, 24]
     },
     {
-      "id": "multimodal",
+      "id": "tta",
+      "category": "vision",
+      "title": "The last few points",
+      "body": "Transfer learning, tuned thresholds and test-time augmentation, for getting more out of a model that's already trained.",
+      "ask": "Tell me about your retinal image grading",
+      "at": [14, -100, -8]
+    },
+    {
+      "id": "fine-tuning",
+      "category": "language",
+      "title": "Fine-tuning",
+      "body": "BERT-style models like RoBERTa and DistilBERT with Hugging Face, and small LLMs with LoRA through PEFT.",
+      "ask": "Tell me about NLP Hub",
+      "at": [-64, -22, -6]
+    },
+    {
+      "id": "vlm",
       "category": "language",
       "title": "Vision-language models",
-      "body": "Captioning 44,032 images with InternVL2.5 and Qwen2.5-VL, then testing with 28 controlled runs where a multimodal classifier's performance really comes from.",
-      "project": "trace-thesis"
+      "body": "I've worked with OpenCLIP, InternVL2.5 and Qwen2.5-VL, models that take in pictures and words together.",
+      "ask": "What was your MSc thesis about?",
+      "at": [-58, -48, -8]
     },
     {
-      "id": "dialects",
+      "id": "prompts",
       "category": "language",
-      "title": "Dialect-aware NLP",
-      "body": "Benchmarking 20+ sentiment and sarcasm models across Australian, Indian and British English, served from one dashboard.",
-      "project": "nlp-hub"
+      "title": "Prompts that don't leak",
+      "body": "I've designed caption prompts for vision-language models, written so the caption can't give the answer away.",
+      "ask": "What was your MSc thesis about?",
+      "at": [58, -14, -20]
     },
     {
-      "id": "llm-docs",
-      "category": "language",
-      "title": "LLMs for code",
-      "body": "Peer-reviewed work comparing GPT-4, Bard, Llama 2 and others at generating code documentation.",
-      "project": "aiware-paper"
-    },
-    {
-      "id": "view-1",
+      "id": "pro-ai",
       "category": "views",
       "title": "Pro-AI",
-      "body": "I am all-in and all for the usage of AI in a responsible and beneficial way. Learning how current AI models work, their limitations, and how to use them as an assistive tool to improve human productivity and creativity is my goal."
+      "body": "I am all-in and all for the usage of AI in a responsible and beneficial way. Learning how current AI models work, their limitations, and how to use them as an assistive tool to improve human productivity and creativity is my goal.",
+      "at": [-38, -52, 56]
+    },
+    { "id": "view-2", "category": "views", "title": "TODO", "body": "TODO", "at": [36, -54, 56] },
+    { "id": "view-3", "category": "views", "title": "TODO", "body": "TODO", "at": [-12, -64, 62] },
+    {
+      "id": "robotics",
+      "category": "hobbies",
+      "title": "Robotics",
+      "body": "When the world has advanced to the point that JARVIS is a reality, why not build an Iron Man suit?",
+      "ask": "What do you do for fun?",
+      "at": [-46, -58, -38]
     },
     {
-      "id": "view-2",
-      "category": "views",
-      "title": "TODO",
-      "body": "TODO"
-    },
-    {
-      "id": "view-3",
-      "category": "views",
-      "title": "TODO",
-      "body": "TODO"
+      "id": "games",
+      "category": "hobbies",
+      "title": "Video games",
+      "body": "If I'm not coding, I'm probably gaming. I love games that challenge my strategic thinking. Lately it's been Clair Obscur: Expedition 33 and Manor Lords.",
+      "ask": "What do you do for fun?",
+      "at": [-32, -80, -36]
     },
     {
       "id": "fantasy",
       "category": "hobbies",
-      "title": "Robotics",
-      "body": "When the world has advanced to the point that JARVIS is a reality, why not build a Iron Man suit?"
+      "title": "Dark fantasy worlds",
+      "body": "I love dark fantasy worlds like Game of Thrones, The Witcher and Skyrim.",
+      "ask": "What do you do for fun?",
+      "at": [-24, -72, -54]
     },
     {
-      "id": "hobby-2",
+      "id": "skies",
       "category": "hobbies",
-      "title": "Video games",
-      "body": "If I'm not coding, I'm probably gaming. I love playing games that challenge my strategic thinking and problem-solving skills."
+      "title": "Pretty skies",
+      "body": "I take photos of them. The pinkish hue at sunset is my favourite.",
+      "ask": "What are your interests and hobbies?",
+      "at": [28, -84, -36]
     },
     {
-      "id": "hobby-3",
+      "id": "travel",
       "category": "hobbies",
-      "title": "TODO",
-      "body": "TODO"
+      "title": "Travelling",
+      "body": "Scotland, the UAE, Singapore, Malaysia, Thailand, Indonesia and Hong Kong so far.",
+      "ask": "What are your interests and hobbies?",
+      "at": [46, -60, -40]
+    },
+    {
+      "id": "automating",
+      "category": "hobbies",
+      "title": "Automating chores",
+      "body": "I like scripting away the mundane. I'm always chasing the most efficient way to do things.",
+      "ask": "What are your interests and hobbies?",
+      "at": [22, -70, -55]
     }
   ]
 }

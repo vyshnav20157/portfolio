@@ -26,14 +26,5 @@
     "venue": "ACM AIware 2024",
     "summary": "A peer-reviewed comparison of GPT-3.5, GPT-4, Bard, Llama 2 and StarChat for generating code documentation. Barring StarChat, every model beat the original documentation, and the closed models outperformed the open ones.",
     "url": "https://doi.org/10.1145/3664646.3664765"
-  },
-  "hero": {
-    "video": false,
-    "webm": "hero/journey.webm",
-    "mp4": "hero/journey.mp4",
-    "mobileWebm": "hero/journey-mobile.webm",
-    "mobileMp4": "hero/journey-mobile.mp4",
-    "poster": "hero/poster.jpg",
-    "finalFrame": "hero/final.jpg"
   }
 }
