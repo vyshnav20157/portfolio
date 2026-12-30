@@ -22,6 +22,13 @@ const place = /* glsl */ `
     p += drift * vec3(sin(aRand * 40.0 + position.y * 3.0), cos(aRand * 57.0), sin(aRand * 91.0)) * 0.28;
     return p;
   }
+
+  // With no surface to hide it, the far side fades so the shape still reads.
+  float nearness(float z) {
+    float middle = (viewMatrix * uBrain * vec4(0.0, 0.0, 0.0, 1.0)).z;
+    float size = length(uBrain[0].xyz);
+    return mix(smoothstep(middle - size * 0.7, middle + size * 0.75, z), 1.0, uMorph);
+  }
 `
 
 // A thought firing: a bright ring that travels out from the node that was picked.
@@ -58,14 +65,15 @@ export const nodeVertex = /* glsl */ `
     float lobe = inLobe() * (1.0 - uMorph);
     float twinkle = 0.75 + 0.25 * sin(uTime * (0.6 + aRand) + aRand * 60.0);
     float big = step(0.93, aRand);
-    vColor = mix(uBase, uHot, big * 0.6);
+    vColor = mix(uBase, uHot, mix(0.4 + big * 0.4, big * 0.6, uMorph));
     vColor = mix(vColor, uLobeColor, lobe * 0.85);
     vColor = mix(vColor, uFireColor, clamp(a * 1.6, 0.0, 1.0));
     vColor = mix(vColor, uHot, clamp(b * 1.4, 0.0, 1.0));
-    float onBrain = (0.55 + big * 0.35) * twinkle * mix(1.0, 0.45, uLobeAmount * (1.0 - inLobe()));
+    float onBrain = (0.8 + big * 0.2) * twinkle * mix(1.0, 0.45, uLobeAmount * (1.0 - inLobe()));
     vAlpha = mix(onBrain, 0.8, uMorph);
     vAlpha = clamp(vAlpha + (a + b) * 0.9, 0.0, 1.0) * smoothstep(0.0, 0.08, uReveal);
-    gl_PointSize = uSize * (1.0 + big * 0.9 + lobe * 0.4 + (a + b) * 1.8) * mix(1.0, 0.92, uMorph) / -view.z;
+    vAlpha *= 0.12 + 0.88 * nearness(view.z);
+    gl_PointSize = uSize * (1.0 + big * 0.9 + lobe * 0.4 + (a + b) * 1.8) * mix(1.45, 0.92, uMorph) / -view.z;
     view.xyz *= 0.994; // sit just in front of the surface
     gl_Position = projectionMatrix * view;
   }
@@ -93,9 +101,10 @@ export const lineVertex = /* glsl */ `
     vColor = mix(uBase, uLobeColor, lobe * 0.8);
     vColor = mix(vColor, uFireColor, clamp(a * 1.6, 0.0, 1.0));
     vColor = mix(vColor, uHot, clamp(b * 1.2, 0.0, 1.0));
-    float rest = 0.17 + lobe * 0.16 - 0.08 * uLobeAmount * (1.0 - lobe);
+    float rest = 0.28 + lobe * 0.2 - 0.08 * uLobeAmount * (1.0 - lobe);
     vAlpha = clamp(rest + (a + b) * 0.9, 0.0, 1.0);
     vAlpha *= (1.0 - smoothstep(0.0, 0.3, uMorph)) * smoothstep(0.45, 0.95, uReveal);
+    vAlpha *= 0.1 + 0.9 * nearness(view.z);
     view.xyz *= 0.996;
     gl_Position = projectionMatrix * view;
   }
@@ -106,51 +115,6 @@ export const lineFragment = /* glsl */ `
   void main() {
     if (vAlpha < 0.004) discard;
     gl_FragColor = vec4(vColor, vAlpha);
-  }
-`
-
-// The body of the brain: dark, wet, lit from behind in red.
-export const shellVertex = /* glsl */ `
-  attribute float aShade;
-  attribute float aLobe;
-  uniform float uLobe;
-  varying float vShade;
-  varying float vLobe;
-  varying vec3 vNormal;
-  varying vec3 vView;
-  void main() {
-    vec4 view = modelViewMatrix * vec4(position, 1.0);
-    vShade = aShade;
-    vLobe = 1.0 - step(0.5, abs(aLobe - uLobe));
-    vNormal = normalMatrix * normal;
-    vView = -view.xyz;
-    gl_Position = projectionMatrix * view;
-  }
-`
-export const shellFragment = /* glsl */ `
-  uniform float uOpacity;
-  uniform float uLobeAmount;
-  uniform vec3 uLobeColor;
-  varying float vShade;
-  varying float vLobe;
-  varying vec3 vNormal;
-  varying vec3 vView;
-  void main() {
-    vec3 n = normalize(vNormal);
-    vec3 v = normalize(vView);
-    float facing = max(dot(n, v), 0.0);
-    float rim = pow(1.0 - facing, 2.6);
-    float key = max(dot(n, normalize(vec3(-0.55, 0.75, 0.45))), 0.0);
-    float gloss = pow(max(dot(reflect(-normalize(vec3(-0.4, 0.8, 0.6)), n), v), 0.0), 22.0);
-    float fold = mix(0.18, 1.0, vShade);
-    vec3 col = vec3(0.075, 0.022, 0.030);
-    col += vec3(0.30, 0.050, 0.075) * key * fold;
-    col += vec3(0.85, 0.13, 0.13) * rim * 0.55 * fold;
-    col += vec3(1.0, 0.55, 0.45) * gloss * 0.16 * fold;
-    float on = vLobe * uLobeAmount;
-    col = mix(col, col * 0.6, uLobeAmount * (1.0 - vLobe));
-    col += uLobeColor * on * fold * (0.10 + 0.12 * key);
-    gl_FragColor = vec4(col, uOpacity);
   }
 `
 

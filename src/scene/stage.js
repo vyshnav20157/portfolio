@@ -140,7 +140,9 @@ export function createStage(canvas, data, { reduced = false, hubs = [], onFrame 
   const globe = new Group()
   scene.add(brain, globe)
 
-  const { geometry: shellGeometry, points } = buildShell(data)
+  // Only the points are used here: this brain is a bare mesh with no surface.
+  const { geometry, points } = buildShell(data)
+  geometry.dispose()
   const { dots, lines, pos } = buildNodes(data, points)
 
   const lobeUniforms = {
@@ -148,20 +150,6 @@ export function createStage(canvas, data, { reduced = false, hubs = [], onFrame 
     uLobeAmount: { value: 0 },
     uLobeColor: { value: new Color(EMBER) },
   }
-  const shell = new Mesh(
-    shellGeometry,
-    new ShaderMaterial({
-      vertexShader: glsl.shellVertex,
-      fragmentShader: glsl.shellFragment,
-      uniforms: { ...lobeUniforms, uOpacity: { value: 0 } },
-      transparent: true,
-    }),
-  )
-  // Depth first, so the folds behind never show through while it fades.
-  const mask = new Mesh(shellGeometry, new MeshBasicMaterial({ colorWrite: false }))
-  mask.renderOrder = -1
-  brain.add(mask, shell)
-
   const sea = new Mesh(
     new SphereGeometry(0.985, 72, 48),
     new ShaderMaterial({
@@ -329,9 +317,6 @@ export function createStage(canvas, data, { reduced = false, hubs = [], onFrame 
 
     u.uMorph.value = now.morph
     u.uLobeAmount.value = ease(u.uLobeAmount.value, lobeTarget, 5, dt)
-    const body = clamp((born - 0.68) / 0.32, 0, 1) * (1 - clamp(now.morph / 0.4, 0, 1))
-    shell.material.uniforms.uOpacity.value = body
-    shell.visible = mask.visible = body > 0.002
     const earth = clamp((now.morph - 0.55) / 0.4, 0, 1)
     sea.material.uniforms.uOpacity.value = earth
     sea.visible = earth > 0.002
