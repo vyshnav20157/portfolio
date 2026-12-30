@@ -2,6 +2,7 @@ import { CatmullRomCurve3, Color, Group, Mesh, ShaderMaterial, TubeGeometry, Vec
 import { signalFragment, signalVertex } from './shaders'
 
 const SPEED = 1.7 // brain widths a second, near enough
+const LONGEST = 1.7 // seconds, however far apart two nodes are
 const HOT = new Color('#fff1e8')
 
 // The mesh as a road network. The hemispheres and the cerebellum are separate
@@ -12,7 +13,7 @@ function buildRoads(pos, edge, shade) {
   const gap = (a, b) => Math.hypot(pos[a * 3] - pos[b * 3], pos[a * 3 + 1] - pos[b * 3 + 1], pos[a * 3 + 2] - pos[b * 3 + 2])
   // Folds hide a path, so it prefers the ridges.
   const join = (a, b, extra = 1) => {
-    const cost = gap(a, b) * extra * (1 + 1.6 * (1 - (shade[a] + shade[b]) / 2))
+    const cost = gap(a, b) * extra * (1 + 0.9 * (1 - (shade[a] + shade[b]) / 2))
     near[a].push(b, cost)
     near[b].push(a, cost)
   }
@@ -49,7 +50,9 @@ function buildRoads(pos, edge, shade) {
         return [i, best, least]
       })
       pairs.sort((x, y) => x[2] - y[2])
-      pairs.slice(0, 60).forEach(([i, j]) => join(i, j, 1.4))
+      // All along where they meet, so a path can cross at the top instead of
+      // diving down between the halves.
+      pairs.filter(([, , d], i) => i < 40 || d < 0.15).forEach(([i, j]) => join(i, j, 1.2))
     }
   }
   return near
@@ -57,7 +60,7 @@ function buildRoads(pos, edge, shade) {
 
 // Shortest way from one node to every other (Dijkstra with a small heap).
 function explore(near, start) {
-  const cost = new Float32Array(near.length).fill(Infinity)
+  const cost = new Float64Array(near.length).fill(Infinity)
   const from = new Int32Array(near.length).fill(-1)
   const heap = [[0, start]]
   cost[start] = 0
@@ -102,6 +105,7 @@ export function createSignals({ pos, edge, shade, reduced }) {
   const group = new Group()
   let live = []
   let clock = 0
+  let speed = SPEED
 
   const clear = () => {
     group.traverse((o) => {
@@ -163,12 +167,13 @@ export function createSignals({ pos, edge, shade, reduced }) {
         add(0.0075, 1, false)
         live.push({ id: link.id, length, uniforms })
       }
+      speed = Math.max(SPEED, ...live.map((s) => s.length / LONGEST))
     },
     update(dt, opacity) {
       clock += dt
       group.visible = opacity > 0.01
       for (const s of live) {
-        s.uniforms.uHead.value = Math.max(0, clock * SPEED)
+        s.uniforms.uHead.value = Math.max(0, clock * speed)
         s.uniforms.uClock.value = clock
         s.uniforms.uOpacity.value = opacity
       }
@@ -176,7 +181,7 @@ export function createSignals({ pos, edge, shade, reduced }) {
     // How far a linked node has woken up, 0 to 1.
     reached(id) {
       const s = live.find((l) => l.id === id)
-      return s ? Math.min(1, Math.max(0, (clock * SPEED - s.length) * 5)) : 1
+      return s ? Math.min(1, Math.max(0, (clock * speed - s.length) * 5)) : 1
     },
   }
 }
