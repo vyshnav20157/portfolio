@@ -244,7 +244,7 @@ export function createStage(canvas, data, { reduced = false, hubs = [], onFrame 
   })
 
   const REST = { yaw: 1.05, pitch: 0.16 }
-  const view = { yaw: REST.yaw + (reduced ? 0 : 1.3), pitch: REST.pitch, spin: 0, aim: null, dragging: false, touched: false }
+  const view = { yaw: REST.yaw + (reduced ? 0 : 1.3), pitch: REST.pitch, spin: 0, cruise: -0.09, aim: null, dragging: false, touched: false }
   const now = { morph: 0, lat: 20, lon: 60, zoom: 1, x: 0, y: 0, settle: reduced ? 1 : 0, lift: 0 }
   let journey = { morph: 0, lat: 20, lon: 60, zoom: 1, x: 0, y: 0, leg: -1, t: 0 }
   let lobeTarget = 0
@@ -275,7 +275,7 @@ export function createStage(canvas, data, { reduced = false, hubs = [], onFrame 
     const worldW = worldH * (width / height)
     const wide = width >= 1024
     const size = wide ? Math.min(worldH * 0.35, worldW * 0.235) : Math.min(worldW * 0.40, worldH * 0.225)
-    return { worldH, worldW, size, x: wide ? worldW * 0.19 : 0, y: wide ? 0 : worldH * 0.06, lift: worldH * (wide ? 0.1 : 0.05) }
+    return { worldH, worldW, size, x: wide ? worldW * 0.19 : 0, y: wide ? 0 : worldH * 0.06, lift: worldH * (wide ? 0.09 : 0.05), dodge: wide ? worldW * 0.08 : 0 }
   }
 
   const v = new Vector3()
@@ -306,7 +306,7 @@ export function createStage(canvas, data, { reduced = false, hubs = [], onFrame 
       view.pitch = ease(view.pitch, view.aim.pitch, 4, dt)
     } else if (!view.dragging) {
       view.yaw += view.spin * dt
-      view.spin = ease(view.spin, reduced || view.touched ? 0 : -0.09, view.touched ? 2.2 : 1.4, dt)
+      view.spin = ease(view.spin, reduced || view.touched ? 0 : view.cruise, view.touched ? 2.2 : 1.4, dt)
       if (!view.touched) view.pitch = ease(view.pitch, REST.pitch, 1.5, dt)
     }
 
@@ -317,7 +317,7 @@ export function createStage(canvas, data, { reduced = false, hubs = [], onFrame 
 
     now.lift = ease(now.lift, liftTarget, 4, dt)
     const place = brainPlace()
-    const bx = mix(0, place.x, now.settle)
+    const bx = mix(0, place.x, now.settle) - place.dodge * now.lift
     const by = mix(0, place.y, now.settle) + place.lift * now.lift
     brain.position.set(bx, by, 0)
     brain.scale.setScalar(place.size * (1 - 0.1 * now.morph) * (1 - 0.14 * now.lift))
@@ -415,10 +415,12 @@ export function createStage(canvas, data, { reduced = false, hubs = [], onFrame 
       view.dragging = false
     },
     // Highlight a lobe and turn it to face the visitor.
-    focus({ lobe, color, id, ids }) {
+    focus({ lobe, color, id, ids, tour }) {
+      view.cruise = tour ? -0.15 : -0.09
       if (!lobe) {
         lobeTarget = liftTarget = 0
         view.aim = null
+        if (tour) view.touched = false // spread all over, so bring them past one by one
         return
       }
       lobeUniforms.uLobe.value = LOBES[lobe]

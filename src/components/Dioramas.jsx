@@ -1,13 +1,12 @@
-// Three skylines cut from the same paper. Drawn 1440 wide and cropped from the
-// sides on phones, so the landmarks stay close to the middle.
+// Three skylines cut from the same paper. Always scaled by height, so nothing is
+// ever cut off at the top. Narrow screens lose the sides, wide ones get Wings.
 const NIGHT = '#120708'
 
-function Scene({ children, label }) {
+function Scene({ children, label, className = '' }) {
   return (
     <svg
       viewBox="0 0 1440 520"
-      preserveAspectRatio="xMidYMax slice"
-      className="absolute inset-x-0 bottom-14 h-[50svh] w-full md:bottom-0 md:h-[54svh]"
+      className={`absolute bottom-14 left-1/2 aspect-[1440/520] h-[50svh] max-w-none -translate-x-1/2 overflow-visible md:bottom-0 md:h-[58svh] ${className}`}
       role="img"
       aria-label={label}
     >
@@ -19,6 +18,15 @@ function Scene({ children, label }) {
 // Layers rise into place at different speeds as the scene arrives.
 const Layer = ({ depth, children }) => (
   <g style={{ transform: `translateY(calc((1 - var(--in, 0)) * ${depth}px))` }}>{children}</g>
+)
+
+// Repeats the ground and rooftops, mirrored, past both edges of the drawing.
+const Wings = ({ id, children }) => (
+  <>
+    <g id={id}>{children}</g>
+    <use href={`#${id}`} transform="translate(-40 0) scale(-1 1)" />
+    <use href={`#${id}`} transform="translate(2920 0) scale(-1 1)" />
+  </>
 )
 
 const lights = (list, fill) =>
@@ -58,26 +66,32 @@ export function Qatar() {
         </g>
       </Layer>
       <Layer depth={150}>
-        <rect x="-20" y="408" width="1480" height="120" fill="#4d1022" />
+        <rect x="-1500" y="408" width="4440" height="120" fill="#4d1022" />
         <g stroke="#ff8a6b" strokeOpacity="0.5" strokeWidth="2" strokeLinecap="round">
           <path d="M560 424h70M690 420h110M760 434h60M420 438h54M920 428h80M620 444h46M1060 440h70M250 430h60" />
         </g>
         <g fill="#2c0a14">
           <path d="M1010 420v-30h26v-22h24v-22h22v-18h28v18h22v22h24v22h26v30z" />
         </g>
-        <g style={{ animation: 'bob 5s ease-in-out infinite', transformOrigin: '520px 440px' }}>
+        <g transform="translate(330 0)">
+          <g style={{ animation: 'bob 5s ease-in-out infinite', transformOrigin: '520px 440px' }}>
           <path d="M452 430q8 24 34 26h66q26-4 42-34-30 12-70 12-40 0-72-4z" fill="#2c0a14" />
           <path d="M520 434V336" stroke="#2c0a14" strokeWidth="4" />
           <path d="M486 420q10-60 76-96-16 60-6 92-36-8-70 4z" fill="#f4e9e4" />
+          </g>
         </g>
       </Layer>
       <Layer depth={70}>
-        <path d="M-20 470q200-46 420-10t420-8 640-22v100H-20z" fill="#2a0b13" />
+        <Wings id="dunes">
+          <path d="M-20 470q200-46 420-10t420-8 640-22v100H-20z" fill="#2a0b13" />
+        </Wings>
         <Palm x={300} y={468} s={1.25} fill="#2a0b13" />
         <Palm x={1180} y={452} s={1.5} fill="#2a0b13" />
         <Palm x={1250} y={452} s={1.05} fill="#2a0b13" />
       </Layer>
-      <path d="M-20 498q260-34 560-12t900-10v60H-20z" fill={NIGHT} />
+      <Wings id="shore">
+        <path d="M-20 498q260-34 560-12t920-10v60H-20z" fill={NIGHT} />
+      </Wings>
     </Scene>
   )
 }
@@ -120,6 +134,7 @@ export function India() {
         <path d="M590 74l16 19-16 20-16-20z" fill="#ffb45e" />
       </g>
       <Layer depth={150}>
+        <Wings id="roofs">
         <path
           d="M-20 540V420h90v-34h110v26h70v-46h96v40h60v-20h100v28h110v-34h84v22h120v-30h90v40h80v-52h104v44h90v-24h120v38h100v-26h170v150z"
           fill="#4e161a"
@@ -131,11 +146,12 @@ export function India() {
           [[90, 440], [150, 410], [270, 392], [310, 420], [470, 412], [500, 440], [580, 432], [700, 404], [716, 430], [820, 420], [900, 396], [960, 430], [1020, 392], [1050, 420], [1130, 420], [1210, 410], [1330, 420]],
           '#ffcf8a',
         )}
-        <path d="M-20 360q180 40 380 0t380 0 380 0 380 0" fill="none" stroke="#2b0c10" strokeWidth="2" />
+        <path d="M-20 360q185 40 370 0t370 0 370 0 370 0" fill="none" stroke="#2b0c10" strokeWidth="2" />
+        </Wings>
       </Layer>
       <Layer depth={70}>
         <g fill="#2a0b10">
-          <path d="M-20 480h1480v60H-20z" />
+          <path d="M-1500 480h4440v60h-4440z" />
           <path d="M170 480v-60q-54-6-50-52 4-40 48-44 16-34 56-22 44-8 52 32 40 18 18 56-18 34-76 30v60z" />
           <path d="M1240 480v-54q-48-4-46-46 4-36 42-38 16-30 52-20 40-6 48 30 34 16 16 50-18 28-68 26v52z" />
         </g>
@@ -149,7 +165,7 @@ export function India() {
           <circle cx="112" cy="0" r="5" fill="#b79f9a" />
         </g>
       </Layer>
-      <path d="M-20 496h1480v40H-20z" fill={NIGHT} />
+      <path d="M-1500 496h4440v40h-4440z" fill={NIGHT} />
     </Scene>
   )
 }
@@ -157,7 +173,7 @@ export function India() {
 export function Uk() {
   const spokes = Array.from({ length: 16 }, (_, i) => (i / 16) * Math.PI * 2)
   return (
-    <Scene label="England in the rain: Big Ben, the London Eye, Guildford Cathedral, terraced houses and a red bus">
+    <Scene label="England in the rain: Big Ben, the London Eye, Guildford Cathedral, terraced houses and a red bus" className="max-md:-translate-x-[45%]">
       <Layer depth={260}>
         <g fill="#5d1d39">
           <path d="M704 412V196h-6v-10h10V138l6-4 22-58 22 58 6 4v48h10v10h-6v216z" />
@@ -184,6 +200,7 @@ export function Uk() {
         </g>
       </Layer>
       <Layer depth={150}>
+        <Wings id="terraces">
         <g fill="#35101f">
           {Array.from({ length: 13 }, (_, i) => {
             const x = -20 + i * 114
@@ -200,9 +217,10 @@ export function Uk() {
           Array.from({ length: 24 }, (_, i) => [22 + i * 57 + (i % 3) * 4, 428 + (i % 2) * 14]),
           '#ffcf8a',
         )}
+        </Wings>
       </Layer>
       <Layer depth={70}>
-        <path d="M-20 484h1480v50H-20z" fill="#200a13" />
+        <path d="M-1500 484h4440v50h-4440z" fill="#200a13" />
         <g transform="translate(930 488)">
           <rect y="-108" width="190" height="104" rx="10" fill="#e0262f" />
           <g fill="#ffd9a8">
@@ -222,10 +240,10 @@ export function Uk() {
           <circle cx="395" cy="338" r="44" fill="#ffcf8a" opacity="0.1" />
         </g>
       </Layer>
-      <path d="M-20 498h1480v40H-20z" fill={NIGHT} />
+      <path d="M-1500 498h4440v40h-4440z" fill={NIGHT} />
       <g stroke="#f4e9e4" strokeOpacity="0.28" strokeWidth="1.5" strokeLinecap="round">
-        {Array.from({ length: 46 }, (_, i) => {
-          const x = (i * 197) % 1500
+        {Array.from({ length: 90 }, (_, i) => {
+          const x = ((i * 197) % 2900) - 700
           const y = ((i * 131) % 420) - 160
           return (
             <path key={i} d={`M${x} ${y}l-5 22`} style={{ animation: `rain ${0.9 + (i % 5) * 0.14}s linear ${-(i % 11) * 0.13}s infinite` }} />

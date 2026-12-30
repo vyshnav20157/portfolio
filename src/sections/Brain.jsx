@@ -2,8 +2,11 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import brain from '../data/brain-nodes.json'
 import site from '../data/site.json'
 import { ArrowIcon, CloseIcon } from '../components/Icons'
+import ShowMe, { hasMore } from '../components/ShowMe'
 
 const byCategory = Object.fromEntries(brain.categories.map((c) => [c.id, c]))
+
+const lobeOf = (n) => n.lobe ?? byCategory[n.category].lobe
 
 function useDrag(stage) {
   const last = useRef(null)
@@ -33,7 +36,8 @@ function useDrag(stage) {
   }
 }
 
-function Card({ node, category, onStep, onClose, onAsk }) {
+function Card({ node, category, onStep, onShow, onClose, onAsk }) {
+  const lobe = lobeOf(node)
   return (
     <article
       className="animate-[rise_400ms_var(--ease-out-soft)] rounded-2xl border border-rust bg-night/85 p-5 backdrop-blur-md sm:p-6"
@@ -45,9 +49,9 @@ function Card({ node, category, onStep, onClose, onAsk }) {
           <CloseIcon width={18} height={18} />
         </button>
       </div>
-      <p className="mt-1 flex items-center gap-2 text-sm text-ash">
-        <span className="h-2 w-2 rounded-full" style={{ background: category.color }} aria-hidden />
-        {category.lobe === 'Cerebellum' ? 'Cerebellum' : `${category.lobe} lobe`}
+      <p className="mt-1 flex items-start gap-2 text-sm text-ash">
+        <span className="mt-1.5 h-2 w-2 shrink-0 rounded-full" style={{ background: category.color }} aria-hidden />
+        {(lobe === 'Cerebellum' ? lobe : `${lobe} lobe`) + (node.why ? `, ${node.why}` : '')}
       </p>
       <p className="mt-3 text-[16px] text-bone/90">{node.body}</p>
       <div className="mt-4 flex items-center justify-between gap-4">
@@ -58,21 +62,32 @@ function Card({ node, category, onStep, onClose, onAsk }) {
         ) : (
           <span />
         )}
-        <button
-          onClick={onStep}
-          className="inline-flex items-center gap-1.5 text-sm font-medium text-bone hover:text-ember"
-        >
-          Next thought
-          <ArrowIcon width={15} height={15} />
-        </button>
+        {!category.show && (
+          <button
+            onClick={onStep}
+            className="inline-flex items-center gap-1.5 text-sm font-medium text-bone hover:text-ember"
+          >
+            Next thought
+            <ArrowIcon width={15} height={15} />
+          </button>
+        )}
+        {category.show && hasMore(node) && (
+          <button
+            onClick={onShow}
+            className="rounded-full bg-bone px-4 py-1.5 text-sm font-medium text-night transition-colors duration-300 hover:bg-ember"
+          >
+            Show me
+          </button>
+        )}
       </div>
     </article>
   )
 }
 
-export default function Brain({ nodes, stage, listeners, onAsk }) {
+export default function Brain({ nodes, stage, listeners, opened, onAsk }) {
   const [lobe, setLobe] = useState(null)
   const [picked, setPicked] = useState(null)
+  const [showing, setShowing] = useState(false)
   const hubs = useRef({})
   const layer = useRef(null)
   const drag = useDrag(stage)
@@ -83,7 +98,8 @@ export default function Brain({ nodes, stage, listeners, onAsk }) {
     if (!stage) return
     const c = byCategory[node ? node.category : lobe]
     stage.focus(
-      c ? { lobe: c.lobe, color: c.color, id: node?.id, ids: nodes.filter((n) => n.category === c.id).map((n) => n.id) } : {},
+      // Projects sit all over the brain, so only a picked one lights its lobe.
+      c ? { lobe: node ? lobeOf(node) : c.lobe, tour: !node && !c.lobe, color: c.color, id: node?.id, ids: nodes.filter((n) => n.category === c.id).map((n) => n.id) } : {},
     )
   }, [stage, lobe, node, nodes])
 
@@ -106,6 +122,13 @@ export default function Brain({ nodes, stage, listeners, onAsk }) {
     return () => set.delete(place)
   }, [listeners])
 
+  // The menu can open a group from anywhere on the page.
+  useEffect(() => {
+    if (!opened) return
+    setPicked(null)
+    setLobe(opened.group)
+  }, [opened])
+
   const pick = useCallback((n) => {
     setLobe(n.category)
     setPicked(n.id)
@@ -114,7 +137,10 @@ export default function Brain({ nodes, stage, listeners, onAsk }) {
     setPicked(null)
     setLobe(null)
   }
-  const step = () => pick(nodes[(nodes.indexOf(node) + 1) % nodes.length])
+  const step = () => {
+    const thoughts = nodes.filter((n) => !byCategory[n.category].show)
+    pick(thoughts[(thoughts.indexOf(node) + 1) % thoughts.length])
+  }
   const toggleLobe = (id) => {
     const closing = lobe === id
     setPicked(null)
@@ -148,9 +174,9 @@ export default function Brain({ nodes, stage, listeners, onAsk }) {
         ))}
       </div>
 
-      <div className="pointer-events-none relative mx-auto flex w-full max-w-7xl flex-1 flex-col justify-between px-5 pb-24 pt-24 sm:px-8 md:pb-10 lg:justify-center lg:pt-20">
+      <div className="pointer-events-none relative mx-auto flex w-full max-w-7xl flex-1 flex-col justify-between px-5 pb-24 pt-24 sm:px-8 md:pb-10 lg:justify-center lg:pt-20 short:pb-5 short:pt-18">
         <header className="max-w-xl">
-          <h1 id="name" className="wake text-[clamp(2.9rem,7vw,5.9rem)] tracking-[-0.03em]">
+          <h1 id="name" className="wake text-[clamp(2.9rem,7vw,5.9rem)] short:text-[4.2rem] tracking-[-0.03em]">
             {site.name}
           </h1>
           <p className="wake mt-3 text-ash sm:text-lg" style={{ '--i': 1 }}>
@@ -158,7 +184,7 @@ export default function Brain({ nodes, stage, listeners, onAsk }) {
           </p>
         </header>
 
-        <div className="lg:mt-12">
+        <div className="lg:mt-12 short:mt-6">
           <div className="wake pointer-events-auto max-w-sm" style={{ '--i': 3 }}>
             <p className="hidden font-serif text-2xl font-light lg:block">Pick my brain</p>
             <ul className="-mx-5 flex gap-2 overflow-x-auto px-5 pb-1 [scrollbar-width:none] sm:-mx-8 sm:px-8 lg:mx-0 lg:mt-3 lg:block lg:overflow-visible lg:px-0">
@@ -172,7 +198,7 @@ export default function Brain({ nodes, stage, listeners, onAsk }) {
                         e.currentTarget.scrollIntoView({ block: 'nearest', inline: 'center', behavior: 'smooth' })
                       }}
                       aria-expanded={open}
-                      className={`flex items-center gap-2.5 whitespace-nowrap rounded-full border px-4 py-2 text-[15px] transition-colors duration-300 lg:w-full lg:rounded-none lg:border-0 lg:px-0 lg:py-3 lg:text-base ${
+                      className={`flex items-center gap-2.5 whitespace-nowrap rounded-full border px-4 py-2 text-[15px] transition-colors duration-300 lg:w-full lg:rounded-none lg:border-0 lg:px-0 lg:py-3 lg:text-base short:py-2 ${
                         open
                           ? 'border-bone bg-bone text-night lg:bg-transparent lg:text-bone'
                           : 'border-rust bg-night/70 text-ash hover:text-bone lg:bg-transparent'
@@ -209,7 +235,7 @@ export default function Brain({ nodes, stage, listeners, onAsk }) {
           {/* Phones get the chosen thought right under the chips. */}
           <div className="pointer-events-auto mt-3 min-h-[11.5rem] lg:hidden">
             {node ? (
-              <Card key={node.id} node={node} category={byCategory[node.category]} onStep={step} onClose={clear} onAsk={onAsk} />
+              <Card key={node.id} node={node} category={byCategory[node.category]} onStep={step} onShow={() => setShowing(true)} onClose={clear} onAsk={onAsk} />
             ) : lobe ? (
               <ul className="flex flex-wrap gap-2 pt-1">
                 {nodes
@@ -224,7 +250,7 @@ export default function Brain({ nodes, stage, listeners, onAsk }) {
               </ul>
             ) : (
               <p className="wake pt-2 text-[15px] text-ash" style={{ '--i': 5 }}>
-                Pick my brain. Swipe it to turn it, tap a glowing node to read a thought.
+                Pick my brain. Swipe it to turn it, tap a glowing node to look inside.
               </p>
             )}
           </div>
@@ -234,14 +260,18 @@ export default function Brain({ nodes, stage, listeners, onAsk }) {
       <div className="pointer-events-none absolute bottom-10 right-8 hidden w-[22rem] lg:block xl:right-[max(2rem,calc(50vw-38rem))]">
         {node ? (
           <div className="pointer-events-auto">
-            <Card key={node.id} node={node} category={byCategory[node.category]} onStep={step} onClose={clear} onAsk={onAsk} />
+            <Card key={node.id} node={node} category={byCategory[node.category]} onStep={step} onShow={() => setShowing(true)} onClose={clear} onAsk={onAsk} />
           </div>
         ) : (
-          <p className="wake whitespace-nowrap text-right text-[15px] text-ash" style={{ '--i': 6 }}>
-            Drag to turn it. Click a glowing node to read a thought.
+          <p className="wake flex justify-end whitespace-nowrap text-[15px] text-ash" style={{ '--i': 6 }}>
+            Drag to turn it. Click a glowing node to look inside.
           </p>
         )}
       </div>
+
+      {showing && node && (
+        <ShowMe node={node} color={byCategory[node.category].color} onClose={() => setShowing(false)} />
+      )}
     </section>
   )
 }

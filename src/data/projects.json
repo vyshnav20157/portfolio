@@ -16,7 +16,19 @@
       "github": "https://github.com/vyshnav20157/Vehicle-ReIdentification",
       "writeup": null,
       "demo": null
-    }
+    },
+    "numbers": {
+      "label": "Retrieval mAP on VeRi-776, in percent",
+      "max": 100,
+      "rows": [
+        ["Before tuning", 45.2],
+        ["After tuning", 55.6]
+      ]
+    },
+    "skill": [
+      "Metric learning",
+      "Teaching a model what counts as similar, using triplet loss, so it can recognise the same thing when it sees it again."
+    ]
   },
   {
     "id": "knifehunter",
@@ -36,7 +48,20 @@
       "github": "https://github.com/vyshnav20157/Knife_Classification_and_Benchmarking",
       "writeup": null,
       "demo": null
-    }
+    },
+    "numbers": {
+      "label": "ResNet-50 mAP, where 1 is perfect",
+      "max": 1,
+      "rows": [
+        ["Before tuning", 0.472],
+        ["Learning rate tuned", 0.509],
+        ["Batch size tuned", 0.531]
+      ]
+    },
+    "skill": [
+      "CNNs and transformers",
+      "I've worked with CNNs like EfficientNet, ResNet, ConvNeXt, MobileNet and VGG, and with vision transformers like DeiT and Swin."
+    ]
   },
   {
     "id": "retinal-grading",
@@ -55,7 +80,18 @@
       "github": "https://github.com/Tempest-Kohaku/Diabetic-Retinopathy-Grading-Group-34",
       "writeup": null,
       "demo": null
-    }
+    },
+    "numbers": {
+      "label": "Quadratic weighted kappa, where 1 is perfect agreement",
+      "max": 1,
+      "rows": [
+        ["EfficientNet-B5", 0.8273]
+      ]
+    },
+    "skill": [
+      "When order matters",
+      "Some labels are a scale. Ordinal regression lets a model know that one grade off is less wrong than three grades off."
+    ]
   },
   {
     "id": "trace-thesis",
@@ -75,7 +111,24 @@
       "github": null,
       "writeup": null,
       "demo": null
-    }
+    },
+    "numbers": {
+      "label": "Sarcasm on MMSD2.0, where 1 is perfect",
+      "max": 1,
+      "rows": [
+        ["Accuracy", 0.83],
+        ["F1", 0.81]
+      ]
+    },
+    "findings": [
+      "On sarcasm that is statistically level with using the tweet text alone.",
+      "Elsewhere, simpler single-caption setups match or beat the full pipeline.",
+      "Captions improve ranking but hurt calibration at a fixed threshold."
+    ],
+    "skill": [
+      "Vision-language models",
+      "I've worked with OpenCLIP, InternVL2.5 and Qwen2.5-VL, models that take in pictures and words together. I write caption prompts so the caption can't give the answer away."
+    ]
   },
   {
     "id": "nlp-hub",
@@ -94,7 +147,19 @@
       "github": null,
       "writeup": null,
       "demo": "https://huggingface.co/spaces/vyshnav112233/NLP-Hub"
-    }
+    },
+    "numbers": {
+      "label": "Best macro-F1 on BESSTIE, where 1 is perfect",
+      "max": 1,
+      "rows": [
+        ["Sentiment, RoBERTa", 0.9523],
+        ["Sarcasm, TinyLlama with LoRA", 0.7724]
+      ]
+    },
+    "skill": [
+      "Fine-tuning",
+      "BERT-style models like RoBERTa and DistilBERT with Hugging Face, and small LLMs with LoRA through PEFT."
+    ]
   },
   {
     "id": "aiware-paper",
@@ -112,6 +177,12 @@
       "github": null,
       "writeup": "https://doi.org/10.1145/3664646.3664765",
       "demo": null
-    }
+    },
+    "findings": [
+      "Every model except StarChat wrote better documentation than the original code had.",
+      "The closed models (GPT-3.5, GPT-4 and Bard) beat the open ones (Llama 2 and StarChat).",
+      "File-level documentation was much weaker than inline and function-level.",
+      "GPT-4 was the slowest."
+    ]
   }
 ]

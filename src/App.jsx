@@ -20,6 +20,7 @@ export default function App() {
   const reduced = useReducedMotion()
   const [stage, setStage] = useState(null)
   const [question, setQuestion] = useState(null)
+  const [opened, setOpened] = useState(null)
 
   // One canvas sits behind the whole page. The brain and the journey both use it.
   useEffect(() => {
@@ -58,9 +59,9 @@ export default function App() {
         Skip to the chatbot
       </a>
       <canvas ref={canvasRef} className="pointer-events-none fixed inset-x-0 top-0 h-lvh w-full" aria-hidden="true" />
-      <Nav />
+      <Nav onProjects={() => setOpened({ group: 'projects' })} />
       <main className="relative overflow-x-clip">
-        <Brain nodes={nodes} stage={stage} listeners={listeners} onAsk={(q) => setQuestion({ q })} />
+        <Brain nodes={nodes} stage={stage} listeners={listeners} opened={opened} onAsk={(q) => setQuestion({ q })} />
         <Journey stage={stage} listeners={listeners} reduced={reduced} />
         <AskMe question={question} />
       </main>

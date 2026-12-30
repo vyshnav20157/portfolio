@@ -1,0 +1,13 @@
+Photos and clips behind the "Show me" button.
+
+Put files in the folder named after the hobby (skies, travel, games, fantasy, robotics, automating).
+For a project, make a folder with the project's id from src/data/projects.json, such as vehicle-reid.
+
+- jpg, png, webp, avif, gif, mp4 and webm work. iPhone HEIC files need converting first.
+- They show in file name order, and the file name becomes the caption:
+  01-sunset-in-doha.jpg  ->  Sunset in doha
+  Camera names such as IMG_1234.jpg get no caption.
+- Shrink photos to about 1600px wide. Phone photos also carry the GPS location where they were
+  taken, so strip that before publishing.
+
+Until a folder has a file in it, the live site hides that hobby's button. Previews show empty frames.

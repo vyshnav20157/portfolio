@@ -20,8 +20,9 @@ later semantic-search phase. Without it, it writes text chunks only, which is al
 | What | File |
 | --- | --- |
 | Name, links, bio, education, publication | `src/data/site.json` |
-| Projects (facts page for now, until the new section exists) | `src/data/projects.json` |
-| Thoughts on the brain: text, lobe, position, chatbot question | `src/data/brain-nodes.json` |
+| Projects: text, numbers, links | `src/data/projects.json` |
+| Photos and clips behind "Show me" | `src/media/<id>/`, see `src/media/how-to-add-photos.txt` |
+| Nodes on the brain: text, lobe, position, chatbot question | `src/data/brain-nodes.json` |
 | The journey: countries and what happened in each | `src/data/journey.json` |
 | Chatbot suggested prompts and answers | `src/data/chat.json` |
 | Chatbot knowledge base | `kb/*.md`, then `npm run kb` |
@@ -57,6 +58,5 @@ For a custom domain, add `public/CNAME` containing the domain.
 
 ## Upgrading later
 
-- **Projects section:** not designed yet. The content is ready in `src/data/projects.json`.
 - **LLM chatbot:** the chat UI calls one `answer()` function in `AskMe.jsx`. Swap it for a transformers.js
   web worker that uses the vectors in `kb.json`, and keep keyword retrieval as the no-WebGPU fallback.

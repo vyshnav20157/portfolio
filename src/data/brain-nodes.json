@@ -1,12 +1,71 @@
 {
   "categories": [
+    { "id": "projects", "label": "Projects", "color": "#FFB45E", "show": true },
     { "id": "approach", "label": "How I approach problems", "lobe": "Frontal", "color": "#FF5147" },
     { "id": "views", "label": "My views on AI", "lobe": "Parietal", "color": "#FFE3D6" },
-    { "id": "vision", "label": "Strengths in vision", "lobe": "Occipital", "color": "#FFB45E" },
-    { "id": "language", "label": "Strengths in language", "lobe": "Temporal", "color": "#FF8DB4" },
-    { "id": "hobbies", "label": "Hobbies and interests", "lobe": "Cerebellum", "color": "#D59BFF" }
+    { "id": "hobbies", "label": "Hobbies and interests", "lobe": "Cerebellum", "color": "#D59BFF", "show": true }
   ],
   "nodes": [
+    {
+      "id": "trace-thesis",
+      "category": "projects",
+      "lobe": "Parietal",
+      "why": "where the senses meet",
+      "title": "MSc thesis",
+      "body": "Can a model built for hateful memes also read sarcasm, misogyny and humour? It takes pictures and words together to find out.",
+      "ask": "What was your MSc thesis about?",
+      "at": [20, -52, 66]
+    },
+    {
+      "id": "vehicle-reid",
+      "category": "projects",
+      "lobe": "Temporal",
+      "why": "for recognising things",
+      "title": "Vehicle re-identification",
+      "body": "Spotting the same vehicle again on a different CCTV camera.",
+      "ask": "Tell me about your vehicle re-identification project",
+      "at": [60, -40, -8]
+    },
+    {
+      "id": "nlp-hub",
+      "category": "projects",
+      "lobe": "Temporal",
+      "why": "for understanding language",
+      "title": "NLP Hub",
+      "body": "Sentiment and sarcasm models tested across Australian, Indian and British English, and served in one place.",
+      "ask": "Tell me about NLP Hub",
+      "at": [-64, -26, -4]
+    },
+    {
+      "id": "knifehunter",
+      "category": "projects",
+      "lobe": "Occipital",
+      "why": "for sight",
+      "title": "KnifeHunter",
+      "body": "Telling 543 classes of knife apart from their pictures.",
+      "ask": "Tell me about KnifeHunter",
+      "at": [-38, -82, 6]
+    },
+    {
+      "id": "retinal-grading",
+      "category": "projects",
+      "lobe": "Occipital",
+      "why": "for sight",
+      "title": "Retinal image grading",
+      "body": "Grading how severe diabetic retinopathy is from a photo of the back of the eye.",
+      "ask": "Tell me about your retinal image grading",
+      "at": [24, -94, 8]
+    },
+    {
+      "id": "aiware-paper",
+      "category": "projects",
+      "lobe": "Frontal",
+      "why": "for judgement",
+      "title": "LLMs for code documentation",
+      "body": "A peer-reviewed comparison of how well five large language models document code.",
+      "ask": "Tell me about your paper",
+      "at": [-54, 14, 14]
+    },
     {
       "id": "logical",
       "category": "approach",
@@ -43,62 +102,6 @@
       "body": "I change one thing at a time and keep every run repeatable, so I can say what made the difference.",
       "ask": "Tell me about your vehicle re-identification project",
       "at": [30, 20, 56]
-    },
-    {
-      "id": "cnn-vit",
-      "category": "vision",
-      "title": "CNNs and transformers",
-      "body": "I've worked with CNNs like EfficientNet, ResNet, ConvNeXt, MobileNet and VGG, and with vision transformers like DeiT and Swin.",
-      "ask": "Tell me about KnifeHunter",
-      "at": [-40, -80, 2]
-    },
-    {
-      "id": "metric-learning",
-      "category": "vision",
-      "title": "Metric learning",
-      "body": "Teaching a model what counts as similar, using triplet loss, so it can recognise the same thing when it sees it again.",
-      "ask": "Tell me about your vehicle re-identification project",
-      "at": [-12, -92, 34]
-    },
-    {
-      "id": "ordinal",
-      "category": "vision",
-      "title": "When order matters",
-      "body": "Some labels are a scale. Ordinal regression lets a model know that one grade off is less wrong than three grades off.",
-      "ask": "Tell me about your retinal image grading",
-      "at": [36, -80, 24]
-    },
-    {
-      "id": "tta",
-      "category": "vision",
-      "title": "The last few points",
-      "body": "Transfer learning, tuned thresholds and test-time augmentation, for getting more out of a model that's already trained.",
-      "ask": "Tell me about your retinal image grading",
-      "at": [14, -100, -8]
-    },
-    {
-      "id": "fine-tuning",
-      "category": "language",
-      "title": "Fine-tuning",
-      "body": "BERT-style models like RoBERTa and DistilBERT with Hugging Face, and small LLMs with LoRA through PEFT.",
-      "ask": "Tell me about NLP Hub",
-      "at": [-64, -22, -6]
-    },
-    {
-      "id": "vlm",
-      "category": "language",
-      "title": "Vision-language models",
-      "body": "I've worked with OpenCLIP, InternVL2.5 and Qwen2.5-VL, models that take in pictures and words together.",
-      "ask": "What was your MSc thesis about?",
-      "at": [-58, -48, -8]
-    },
-    {
-      "id": "prompts",
-      "category": "language",
-      "title": "Prompts that don't leak",
-      "body": "I've designed caption prompts for vision-language models, written so the caption can't give the answer away.",
-      "ask": "What was your MSc thesis about?",
-      "at": [58, -14, -20]
     },
     {
       "id": "pro-ai",

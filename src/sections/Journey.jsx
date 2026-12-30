@@ -21,12 +21,15 @@ const legs = stops.slice(1).map((to, i) => ({
 }))
 
 const clamp = (v) => Math.min(1, Math.max(0, v))
+// The figure walks on by itself in this long, so nobody has to scroll it along.
+const WALK = 1500
+const THROW = 800
 const smooth = (t) => t * t * (3 - 2 * t)
 
 function Arrival({ stop, refs }) {
   const Diorama = SCENES[stop.id]
   return (
-    <div ref={refs} className="relative h-[200svh]" id={stop.id}>
+    <div ref={refs} className="relative h-[125svh]" id={stop.id}>
       <div className="sticky top-0 h-svh overflow-hidden">
         <div className="absolute inset-0" style={{ background: GLOW[stop.id], opacity: 'var(--in, 0)' }} aria-hidden />
         <div className="absolute inset-x-0 bottom-0 h-[3.6rem] bg-night md:hidden" aria-hidden />
@@ -97,8 +100,8 @@ function Chapter({ stop, refs, last }) {
 
 function Flight({ leg, refs, kmRef }) {
   return (
-    <div ref={refs} className="relative h-[230svh]">
-      <div className="sticky top-0 flex h-svh flex-col justify-between overflow-hidden px-5 pb-24 pt-24 text-center sm:px-8 md:pb-12">
+    <div ref={refs} className="relative h-[160svh]">
+      <div className="sticky top-0 flex h-svh flex-col justify-between overflow-hidden px-5 pb-24 pt-24 text-center [text-shadow:0_0_10px_#120708,0_0_4px_#120708] sm:px-8 md:pb-12">
         <p className="font-serif text-2xl font-light sm:text-3xl" style={{ opacity: 'var(--show, 0)' }}>
           {leg.from.country} to {leg.to.id === 'uk' ? 'the UK' : leg.to.country}
         </p>
@@ -126,7 +129,9 @@ export default function Journey({ stage, listeners, reduced }) {
 
   useEffect(() => {
     let raf = 0
+    let last = 0
     const eased = {}
+    const walked = {}
     const set = (el, name, value) => el.style.setProperty(name, value.toFixed(4))
 
     // Where the globe should be for each stretch of the page.
@@ -136,6 +141,9 @@ export default function Journey({ stage, listeners, reduced }) {
       const wide = window.innerWidth >= 1024
       const top = (el) => el.getBoundingClientRect().top
       let moving = false
+      const time = performance.now()
+      const dt = Math.min(50, time - last)
+      last = time
       const glide = (key, target) => {
         const from = eased[key] ?? target
         const next = reduced || Math.abs(target - from) < 0.0008 ? target : from + (target - from) * 0.16
@@ -169,14 +177,20 @@ export default function Journey({ stage, listeners, reduced }) {
           view.leg = i - 0.5 // the last leg is flown, the next isn't drawn yet
           view.t = 0
         }
-        const p = clamp(-y / (el.offsetHeight - h))
-        const inn = glide(`in${i}`, smooth(clamp((h * 0.75 - y) / (h * 0.75))))
-        const walk = glide(`walk${i}`, clamp(p * 1.25))
+        const inn = glide(`in${i}`, smooth(clamp((h * 0.9 - y) / (h * 0.7))))
+        let ms = walked[i] ?? 0
+        if (y > h) ms = 0
+        else if (y < h * 0.45 && ms < WALK + THROW) {
+          ms = reduced ? WALK + THROW : ms + dt
+          moving = true
+        }
+        walked[i] = ms
+        const walk = clamp(ms / WALK)
         set(el, '--in', inn)
         set(el, '--walk', walk)
-        set(el, '--step', walk > 0.985 ? 0 : Math.sin(walk * 34))
-        set(el, '--throw', clamp((p - 0.8) / 0.18))
-        el.dataset.there = walk > 0.9
+        set(el, '--step', Math.sin(walk * Math.PI * 6))
+        set(el, '--throw', clamp((ms - WALK) / THROW))
+        el.dataset.there = walk === 1
 
         const flight = flights.current[i]
         if (!flight) return
@@ -184,7 +198,8 @@ export default function Journey({ stage, listeners, reduced }) {
         if (fy < h) {
           const from = CITIES[stops[i].city]
           const to = CITIES[stops[i + 1].city]
-          const run = clamp(-fy / (flight.offsetHeight - h))
+          // Take off while the scene is still sliding in.
+          const run = clamp((h * 0.3 - fy) / (flight.offsetHeight - h * 0.7))
           const t = smooth(clamp((run - 0.06) / 0.86))
           const here = toLatLon(along(from, to, t))
           const span = i === 0 ? 1.5 : 1.12
@@ -254,7 +269,7 @@ export default function Journey({ stage, listeners, reduced }) {
         </div>
       </div>
 
-      <div ref={intro} className="relative h-[165svh]">
+      <div ref={intro} className="relative h-[130svh]">
         <div className="sticky top-0 mx-auto flex h-svh max-w-7xl flex-col px-5 pt-24 sm:px-8 lg:justify-center lg:pt-0">
           <h2 id="journey-title" className="max-w-xl text-[clamp(2.7rem,6.5vw,5.6rem)] tracking-[-0.03em]">
             {journey.intro.title}
