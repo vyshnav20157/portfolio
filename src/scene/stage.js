@@ -1,9 +1,7 @@
 import {
   BufferAttribute,
   BufferGeometry,
-  CatmullRomCurve3,
   Color,
-  DoubleSide,
   Float32BufferAttribute,
   Group,
   LineSegments,
@@ -12,26 +10,17 @@ import {
   PerspectiveCamera,
   Points,
   Object3D,
-  Quaternion,
-  Matrix4,
   Scene,
   ShaderMaterial,
-  SphereGeometry,
-  TubeGeometry,
   Vector3,
   WebGLRenderer,
 } from 'three'
 import * as glsl from './shaders'
-import { along, CITIES, toVector } from './geo'
 import { createSignals } from './signal'
 
 const EMBER = new Color('#ff5147')
 const PALE = new Color('#ffd9cf')
 const LOBES = { Frontal: 0, Occipital: 1, Temporal: 2, Parietal: 3, Cerebellum: 4 }
-const LEGS = [
-  [CITIES.doha, CITIES.delhi, 0.16],
-  [CITIES.delhi, CITIES.guildford, 0.3],
-]
 const FOV = 28
 const DISTANCE = 7
 
@@ -87,19 +76,15 @@ function buildShell(data) {
 }
 
 function buildNodes(data, points) {
-  const { node, edge, lobe, globe, shade } = data
+  const { node, edge, lobe, shade } = data
   const n = node.length
   const pos = new Float32Array(n * 3)
   const lobes = new Float32Array(n)
   const ridge = new Float32Array(n)
   const rand = new Float32Array(n)
-  const home = new Float32Array(n * 3)
   let seed = 7
   for (let i = 0; i < n; i++) {
-    for (let k = 0; k < 3; k++) {
-      pos[i * 3 + k] = points[node[i] * 3 + k]
-      home[i * 3 + k] = globe[i * 3 + k] / 32000
-    }
+    for (let k = 0; k < 3; k++) pos[i * 3 + k] = points[node[i] * 3 + k]
     lobes[i] = lobe[node[i]]
     ridge[i] = shade[node[i]] / 255
     seed = (seed * 16807) % 2147483647
@@ -108,28 +93,16 @@ function buildNodes(data, points) {
   const make = () => {
     const g = new BufferGeometry()
     g.setAttribute('position', position)
-    g.setAttribute('aGlobe', aGlobe)
     g.setAttribute('aLobe', aLobe)
     g.setAttribute('aRand', aRand)
     return g
   }
   const position = new BufferAttribute(pos, 3)
-  const aGlobe = new BufferAttribute(home, 3)
   const aLobe = new BufferAttribute(lobes, 1)
   const aRand = new BufferAttribute(rand, 1)
   const lines = make()
   lines.setIndex(new BufferAttribute(edge, 1))
   return { dots: make(), lines, pos, lobes, ridge }
-}
-
-function buildPlane() {
-  const g = new BufferGeometry()
-  // A folded paper dart, nose towards +z.
-  const nose = [0, 0, 1.1], l = [-0.75, 0.12, -0.8], r = [0.75, 0.12, -0.8], keel = [0, -0.28, -0.7], c = [0, 0.05, -0.7]
-  g.setAttribute('position', new Float32BufferAttribute([nose, l, c, nose, c, r, nose, c, keel].flat(), 3))
-  g.setAttribute('color', new Float32BufferAttribute(
-    [1, 0.93, 0.9, 1, 0.93, 0.9, 1, 0.93, 0.9, 0.95, 0.72, 0.68, 0.95, 0.72, 0.68, 0.95, 0.72, 0.68, 0.7, 0.2, 0.2, 0.7, 0.2, 0.2, 0.7, 0.2, 0.2], 3))
-  return new Mesh(g, new MeshBasicMaterial({ vertexColors: true, side: DoubleSide, transparent: true }))
 }
 
 export function createStage(canvas, data, { reduced = false, hubs = [], onFrame } = {}) {
@@ -140,8 +113,7 @@ export function createStage(canvas, data, { reduced = false, hubs = [], onFrame 
   camera.position.z = DISTANCE
 
   const brain = new Group()
-  const globe = new Group()
-  scene.add(brain, globe)
+  scene.add(brain)
 
   const { geometry: shellGeometry, points } = buildShell(data)
   const { dots, lines, pos, lobes, ridge } = buildNodes(data, points)
@@ -165,24 +137,10 @@ export function createStage(canvas, data, { reduced = false, hubs = [], onFrame 
   mask.renderOrder = -1
   brain.add(mask, shell)
 
-  const sea = new Mesh(
-    new SphereGeometry(0.985, 72, 48),
-    new ShaderMaterial({
-      vertexShader: glsl.seaVertex,
-      fragmentShader: glsl.seaFragment,
-      uniforms: { uOpacity: { value: 0 } },
-      transparent: true,
-    }),
-  )
-  globe.add(sea)
-
   const uniforms = {
     ...lobeUniforms,
-    uBrain: { value: brain.matrixWorld },
-    uGlobe: { value: globe.matrixWorld },
-    uMorph: { value: 0 },
     uReveal: { value: 0 },
-    uSwirl: { value: reduced ? 0 : 1 },
+    uFade: { value: 0 },
     uBase: { value: new Color('#ff6a5c') },
     uHot: { value: PALE },
     uSize: { value: 20 },
@@ -195,33 +153,7 @@ export function createStage(canvas, data, { reduced = false, hubs = [], onFrame 
   dotCloud.frustumCulled = web.frustumCulled = false
   web.renderOrder = 1
   dotCloud.renderOrder = 2
-  scene.add(web, dotCloud)
-
-  const routes = LEGS.map(([from, to, height]) => {
-    const curve = new CatmullRomCurve3(
-      Array.from({ length: 49 }, (_, i) => {
-        const t = i / 48
-        return new Vector3(...along(from, to, t)).multiplyScalar(1.004 + height * Math.sin(Math.PI * t))
-      }),
-    )
-    const line = new Mesh(
-      new TubeGeometry(curve, 120, 0.0045, 6),
-      new ShaderMaterial({
-        vertexShader: glsl.routeVertex,
-        fragmentShader: glsl.routeFragment,
-        uniforms: { uProgress: { value: 0 }, uOpacity: { value: 0 }, uColor: { value: PALE } },
-        transparent: true,
-        depthWrite: false,
-      }),
-    )
-    line.renderOrder = 3
-    globe.add(line)
-    return { curve, line }
-  })
-  const plane = buildPlane()
-  plane.renderOrder = 4
-  plane.visible = false
-  globe.add(plane)
+  brain.add(web, dotCloud)
 
   const signals = createSignals({ pos, edge: data.edge, shade: ridge, reduced })
   brain.add(signals.group)
@@ -243,16 +175,11 @@ export function createStage(canvas, data, { reduced = false, hubs = [], onFrame 
     }
     return { id: h.id, index, lobe: lobes[index], point: best, dir: best.clone().sub(new Vector3(0, -0.1, 0)).normalize() }
   })
-  const cities = Object.entries(CITIES).map(([id, c]) => {
-    const dir = new Vector3(...toVector(c))
-    return { id, dir, point: dir.clone().multiplyScalar(1.006) }
-  })
-
   const REST = { yaw: 1.05, pitch: 0.16 }
   // Starts side on, exactly where the splash drew it.
   const view = { yaw: reduced ? REST.yaw : Math.PI / 2, pitch: reduced ? REST.pitch : 0, spin: 0, cruise: -0.09, aim: null, dragging: false, touched: false }
-  const now = { morph: 0, lat: 20, lon: 60, zoom: 1, x: 0, y: 0, settle: reduced ? 1 : 0, lift: 0 }
-  let journey = { morph: 0, lat: 20, lon: 60, zoom: 1, x: 0, y: 0, leg: -1, t: 0 }
+  const now = { fade: 0, settle: reduced ? 1 : 0, lift: 0 }
+  let fadeTarget = 0
   let lobeTarget = 0
   let liftTarget = 0
   let revealing = false
@@ -286,8 +213,6 @@ export function createStage(canvas, data, { reduced = false, hubs = [], onFrame 
 
   const v = new Vector3()
   const facing = new Vector3()
-  const q = new Quaternion()
-  const m4 = new Matrix4()
   const project = (group, a) => {
     v.copy(a.point).applyMatrix4(group.matrixWorld)
     facing.copy(a.dir).applyQuaternion(group.quaternion)
@@ -343,59 +268,30 @@ export function createStage(canvas, data, { reduced = false, hubs = [], onFrame 
       if (!view.touched) view.pitch = ease(view.pitch, REST.pitch, 1.5, dt)
     }
 
-    // Scroll is the clock for the journey, smoothed so wheel steps don't show.
-    const rate = reduced ? 60 : 7
-    for (const k of ['morph', 'lat', 'lon', 'zoom', 'x', 'y']) now[k] = ease(now[k], journey[k], rate, dt)
-    if (now.morph < 0.0005) now.morph = 0
-
+    // The brain fades as the page scrolls on, smoothed so wheel steps don't show.
+    now.fade = ease(now.fade, fadeTarget, reduced ? 60 : 11, dt)
+    if (Math.abs(now.fade - fadeTarget) < 0.002) now.fade = fadeTarget
     now.lift = ease(now.lift, liftTarget, 4, dt)
     const place = brainPlace()
     const bx = mix(0, place.x, now.settle) - place.dodge * now.lift
     const by = mix(0, place.y, now.settle) + place.lift * now.lift
     brain.position.set(bx, by, 0)
-    brain.scale.setScalar(place.size * (1 - 0.1 * now.morph) * (1 - place.shrink * now.lift))
+    brain.scale.setScalar(place.size * (1 - place.shrink * now.lift))
     brain.rotation.set(view.pitch, view.yaw, 0, 'XYZ')
-    globe.position.set(now.x * place.worldW, now.y * place.worldH, 0)
-    globe.scale.setScalar(Math.min(place.worldH * 0.36, place.worldW * 0.42) * now.zoom)
-    globe.rotation.set((now.lat * Math.PI) / 180, (-now.lon * Math.PI) / 180, 0, 'XYZ')
     scene.updateMatrixWorld()
 
-    u.uMorph.value = now.morph
+    u.uFade.value = now.fade
     u.uLobeAmount.value = ease(u.uLobeAmount.value, lobeTarget, 5, dt)
-    const body = clamp((born - 0.3) / 0.5, 0, 1) * (1 - clamp(now.morph / 0.4, 0, 1))
+    const body = clamp((born - 0.3) / 0.5, 0, 1) * (1 - now.fade)
     shell.material.uniforms.uOpacity.value = body
     shell.visible = mask.visible = body > 0.002
     signals.update(dt, body)
-    const earth = clamp((now.morph - 0.55) / 0.4, 0, 1)
-    sea.material.uniforms.uOpacity.value = earth
-    sea.visible = earth > 0.002
-
-    routes.forEach(({ line, curve }, i) => {
-      const flown = journey.leg > i ? 1 : journey.leg === i ? journey.t : 0
-      const seen = journey.leg >= i ? earth : 0
-      line.visible = seen > 0.01
-      line.material.uniforms.uProgress.value = flown
-      line.material.uniforms.uOpacity.value = journey.leg > i ? seen * 0.45 : seen
-      if (journey.leg === i) {
-        const t = clamp(flown, 0.001, 0.999)
-        curve.getPoint(t, plane.position)
-        const ahead = curve.getTangent(t).normalize()
-        const up = plane.position.clone().normalize()
-        const side = new Vector3().crossVectors(up, ahead).normalize()
-        plane.quaternion.copy(q.setFromRotationMatrix(m4.makeBasis(side, new Vector3().crossVectors(ahead, side), ahead)))
-        const land = Math.min(1, Math.min(t, 1 - t) * 14)
-        plane.scale.setScalar(0.062 * land / Math.sqrt(now.zoom))
-        plane.visible = earth > 0.5 && t > 0.002 && t < 0.998
-      }
-    })
-    if (journey.leg < 0 || journey.leg >= routes.length) plane.visible = false
 
     renderer.render(scene, camera)
     onFrame?.({
       ready: born >= 0.95,
-      morph: now.morph,
-      hubs: now.morph < 0.2 ? anchors.map((a) => ({ id: a.id, reached: signals.reached(a.id), ...project(brain, a) })) : [],
-      cities: earth > 0.3 ? cities.map((c) => ({ id: c.id, ...project(globe, c) })) : [],
+      fade: now.fade,
+      hubs: now.fade < 0.98 ? anchors.map((a) => ({ id: a.id, reached: signals.reached(a.id), ...project(brain, a) })) : [],
     })
   }
 
@@ -404,6 +300,8 @@ export function createStage(canvas, data, { reduced = false, hubs = [], onFrame 
     const dt = Math.min(0.05, (t - last) / 1000)
     last = t
     draw(dt)
+    // Nothing left to draw once it has faded, until someone scrolls back.
+    if (now.fade === 1 && fadeTarget === 1) api.run(false)
   }
 
   const observer = new ResizeObserver(resize)
@@ -424,8 +322,10 @@ export function createStage(canvas, data, { reduced = false, hubs = [], onFrame 
         raf = requestAnimationFrame(loop)
       }
     },
-    setJourney(next) {
-      journey = next
+    // 0 on the landing screen, 1 once the page has moved on.
+    setFade(next) {
+      fadeTarget = next
+      if (next < 1) api.run(true)
     },
     dragStart() {
       view.dragging = view.touched = true

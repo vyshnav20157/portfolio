@@ -1,11 +1,10 @@
-"""Build public/models/scene.bin, the mesh behind the 3D brain and globe.
+"""Build public/models/scene.bin, the mesh behind the 3D brain.
 
-    python scripts/build_scene.py <fsaverage5 folder> <land-110m.json>
+    python scripts/build_scene.py <fsaverage5 folder>
 
-Inputs (neither is needed to run the site, only to rebuild this one file):
+Input (not needed to run the site, only to rebuild this one file):
   - fsaverage5 folder: pial/sphere/sulc .gii.gz files, as shipped inside the
     nilearn wheel at nilearn/datasets/data/fsaverage5
-  - land-110m.json: from the world-atlas npm package (Natural Earth)
 
 The cortex is a real averaged human brain. fsaverage5 is a subdivided
 icosahedron, so its first 2562 vertices are themselves a clean, evenly spaced
@@ -117,56 +116,7 @@ def lobe_of(p):
     return np.where(temporal & ~occipital, 2, np.where(occipital, 1, np.where(y > central, 0, 3)))
 
 
-def land_dots(topo_path, count):
-    topo = json.loads(Path(topo_path).read_text())
-    s, t = np.array(topo["transform"]["scale"]), np.array(topo["transform"]["translate"])
-    arcs = [np.cumsum(np.array(a), 0) * s + t for a in topo["arcs"]]
-    rings = []
-    def ring(ids):
-        return np.concatenate([arcs[i] if i >= 0 else arcs[~i][::-1] for i in ids])
-    for g in topo["objects"]["land"]["geometries"]:
-        polys = g["arcs"] if g["type"] == "MultiPolygon" else [g["arcs"]]
-        rings += [ring(r) for p in polys for r in p]
-
-    def on_land(lon, lat):
-        inside = np.zeros(len(lon), bool)
-        for r in rings:
-            x1, y1, x2, y2 = r[:-1, 0], r[:-1, 1], r[1:, 0], r[1:, 1]
-            for a, b, c, d in zip(x1, y1, x2, y2):
-                if b != d:
-                    inside ^= ((b > lat) != (d > lat)) & (lon < (c - a) * (lat - b) / (d - b) + a)
-        return inside
-
-    lo, hi, best = count, count * 8, None
-    while hi - lo > 40:  # sphere density that leaves just enough dots on land
-        n = (lo + hi) // 2
-        i = np.arange(n) + 0.5
-        lat = np.degrees(np.arcsin(1 - 2 * i / n))
-        lon = (np.degrees(np.pi * (1 + 5**0.5) * i) + 180) % 360 - 180
-        keep = on_land(lon, lat) & (lat > -60)
-        if keep.sum() >= count:
-            hi, best = n, (lon[keep], lat[keep])
-        else:
-            lo = n
-    lon, lat = best
-    pick = np.random.default_rng(7).permutation(len(lon))[:count]
-    lon, lat = np.radians(lon[pick]), np.radians(lat[pick])
-    return np.stack([np.cos(lat) * np.sin(lon), np.sin(lat), np.cos(lat) * np.cos(lon)], 1)
-
-
-def pair_up(src, dst):
-    """Match nodes to globe dots by height, then by bearing, so the brain
-    flows into the globe instead of scrambling."""
-    def order(p, band=120):
-        by_h = np.argsort(p[:, 1])
-        return np.concatenate([b[np.argsort(np.arctan2(p[b, 0], p[b, 2]))]
-                               for b in np.array_split(by_h, max(1, len(p) // band))])
-    out = np.empty_like(dst)
-    out[order(src)] = dst[order(dst)]
-    return out
-
-
-def main(folder, land):
+def main(folder):
     folder = Path(folder)
     left, faces = read_gii(folder / "pial_left.gii.gz")
     right, faces_r = read_gii(folder / "pial_right.gii.gz")
@@ -201,7 +151,6 @@ def main(folder, land):
     edges = np.vectorize(where.get)(edges)
 
     lobe = np.concatenate([lobe_of(left), lobe_of(right), np.full(n, 4), np.full(len(stem), 5)])
-    globe = pair_up(p[nodes], land_dots(land, len(nodes)))
 
     arrays = {
         "position": np.round(p * 20000).astype("<i2"),
@@ -211,7 +160,6 @@ def main(folder, land):
         "node": nodes.astype("<u2"),
         "edge": edges.astype("<u2"),
         "lobe": lobe.astype("u1"),
-        "globe": np.round(globe * 32000).astype("<i2"),
     }
     head, body = {"block": n, "arrays": {}}, b""
     for name, a in arrays.items():
@@ -229,4 +177,4 @@ def main(folder, land):
 
 
 if __name__ == "__main__":
-    main(*sys.argv[1:3])
+    main(sys.argv[1])

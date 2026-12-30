@@ -1,7 +1,7 @@
 {
   "intro": {
     "title": "How I got here",
-    "body": "Three countries, two degrees and one paper plane. Keep scrolling and come along."
+    "body": "Three countries, two degrees and a paper plane. Keep scrolling and walk with me."
   },
   "stops": [
     {
@@ -36,7 +36,7 @@
       "id": "india",
       "city": "delhi",
       "country": "India",
-      "years": "2020 to 2024",
+      "years": "2020 to 2025",
       "line": "Where I learned to build",
       "heading": "What I did in India",
       "parts": [
@@ -60,7 +60,10 @@
           "title": "A peer-reviewed paper at ACM AIware 2024",
           "when": "July 2024",
           "body": "With four co-authors, I compared GPT-3.5, GPT-4, Bard, Llama 2 and StarChat at writing code documentation. Every model except StarChat beat the original docs.",
-          "link": { "label": "Read the paper", "url": "https://doi.org/10.1145/3664646.3664765" }
+          "link": {
+            "label": "Read the paper",
+            "url": "https://doi.org/10.1145/3664646.3664765"
+          }
         },
         {
           "id": "built",
@@ -74,6 +77,13 @@
           "label": "Joined in",
           "title": "Around campus",
           "body": "I won an intra-college hackathon, mentored first-years, taught computer science to school students with the Sampooran Saksharta NGO, and helped run two events at the cultural fest."
+        },
+        {
+          "id": "startup",
+          "label": "Worked",
+          "title": "AI engineer at a data resilience startup",
+          "when": "Jan to Jul 2025, remote",
+          "body": "I built a team of LLM agents that investigates failed backups, naming the right cause in 96.6% of 88 simulated incidents. I also trained detectors that spot ransomware early, and guardrails so nothing changes without a person's approval."
         }
       ]
     },
@@ -100,6 +110,13 @@
           "body": "I took TRACE, a classifier built for hateful memes, to sarcasm, misogyny, humour and offensiveness. That meant captioning 44,032 images and running 28 controlled experiments to find where its performance really comes from. Often, simpler setups matched it."
         },
         {
+          "id": "research",
+          "label": "Working",
+          "title": "Research assistant, Surrey NLP Lab",
+          "when": "Sept 2026 to now",
+          "body": "With Dr Diptesh Kanojia, I'm turning my thesis into a paper for peer review. I'm re-running its experiments across several random seeds, so the results hold up."
+        },
+        {
           "id": "why",
           "label": "Why here",
           "title": "TODO: why the UK",
@@ -111,7 +128,10 @@
           "title": "The next stop is a job",
           "when": "Available now",
           "body": "I'm looking for AI and ML engineering roles in the UK, across NLP, computer vision and generative AI. I can work full-time for two years without sponsorship on the Graduate visa.",
-          "link": { "label": "Email me", "url": "mailto:vyshnav13579@gmail.com" }
+          "link": {
+            "label": "Email me",
+            "url": "mailto:vyshnav13579@gmail.com"
+          }
         }
       ]
     }

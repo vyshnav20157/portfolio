@@ -36,24 +36,27 @@ function buildRoads(pos, edge, shade) {
     }
     pieces.push(members)
   }
-  for (let a = 0; a < pieces.length; a++) {
-    for (let b = a + 1; b < pieces.length; b++) {
-      const pairs = pieces[a].filter((_, i) => i % 3 === 0).map((i) => {
-        let best = -1, least = Infinity
-        for (const j of pieces[b]) {
-          const d = gap(i, j)
-          if (d < least) {
-            least = d
-            best = j
+  // Only nodes in neighbouring cells can be close enough to bridge.
+  const REACH = 0.15
+  const cells = new Map()
+  const cell = (i, k) => Math.floor(pos[i * 3 + k] / REACH)
+  const key = (x, y, z) => (x + 50) * 10000 + (y + 50) * 100 + z + 50
+  for (let i = 0; i < n; i++) {
+    const at = key(cell(i, 0), cell(i, 1), cell(i, 2))
+    if (!cells.has(at)) cells.set(at, [])
+    cells.get(at).push(i)
+  }
+  for (let i = 0; i < n; i += 3) {
+    const best = new Map() // piece -> closest node in it
+    for (let x = -1; x <= 1; x++)
+      for (let y = -1; y <= 1; y++)
+        for (let z = -1; z <= 1; z++)
+          for (const j of cells.get(key(cell(i, 0) + x, cell(i, 1) + y, cell(i, 2) + z)) ?? []) {
+            if (piece[j] === piece[i]) continue
+            const d = gap(i, j)
+            if (d < REACH && d < (best.get(piece[j])?.[1] ?? Infinity)) best.set(piece[j], [j, d])
           }
-        }
-        return [i, best, least]
-      })
-      pairs.sort((x, y) => x[2] - y[2])
-      // All along where they meet, so a path can cross at the top instead of
-      // diving down between the halves.
-      pairs.filter(([, , d], i) => i < 40 || d < 0.15).forEach(([i, j]) => join(i, j, 1.2))
-    }
+    for (const [j] of best.values()) join(i, j, 1.2)
   }
   return near
 }

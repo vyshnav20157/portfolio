@@ -58,17 +58,32 @@
   html { background: #fff !important; }
 }
 
-/* Landing text waits for the brain to finish waking up. */
+/* After the splash the name has the screen to itself, larger and in the middle of
+   its side. Then it moves to its place and the rest of the landing screen fades in.
+   Brain.jsx works out how far it has to move. */
+.name-alone {
+  transform-origin: 0 50%;
+  opacity: 0;
+  transform: translate(var(--from-x, 0px), var(--from-y, 0px)) scale(var(--from-scale, 1.2));
+  transition: opacity 900ms ease-out 600ms, transform 1100ms cubic-bezier(0.6, 0, 0.2, 1);
+}
+.awake .name-alone { opacity: 1; }
+.arrived .name-alone { transform: none; transition-delay: 0s; }
+
 .wake {
   opacity: 0;
   transform: translateY(14px);
   transition: opacity 900ms var(--ease-out-soft), transform 900ms var(--ease-out-soft);
 }
-.awake .wake {
+.arrived .wake {
   opacity: 1;
   transform: none;
-  transition-delay: calc(900ms + var(--i, 0) * 110ms);
+  transition-delay: calc(650ms + var(--i, 0) * 130ms);
 }
+
+/* The menu and the nodes stay out of the way until the name is in place. */
+.after { opacity: 0; transition: opacity 900ms ease-out 500ms; }
+.arrived .after { opacity: 1; }
 
 /* A thought on the brain. The stage moves it, this draws it. */
 .hub {
@@ -130,7 +145,23 @@ dialog::backdrop { background: #0a0304d9; }
   }
 }
 
-/* On arrival in the UK the paper figure stops and waves. */
+/* While one country slides into the next, their edges melt into the sky. */
+.scene[data-edges="true"] {
+  mask-image: linear-gradient(to right, transparent, #000 11%, #000 89%, transparent);
+}
+
+/* The journey drawn once behind the landing screen, so its first real frames are quick. */
+.walk[data-warm] { position: fixed; inset: 0; z-index: -1; opacity: 0.02; pointer-events: none; }
+.walk[data-warm] .scene {
+  visibility: visible !important;
+  transform: none !important;
+  mask-image: linear-gradient(to right, transparent, #000 11%, #000 89%, transparent);
+}
+/* Half see-through and solid are drawn differently, so it goes through both. */
+.walk[data-warm="half"] :is(div, li, header) { opacity: 0.5 !important; }
+.walk[data-warm="full"] :is(div, li, header) { opacity: 1 !important; }
+
+/* At the end of the journey the paper figure stops and waves. */
 .waver { transform: rotate(calc(var(--step, 0) * -26deg)); }
 [data-there="true"] .waver { animation: wave 700ms ease-in-out infinite; }
 @media (prefers-reduced-motion: reduce) { [data-there="true"] .waver { transform: rotate(-150deg); animation: none; } }

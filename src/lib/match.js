@@ -1,5 +1,11 @@
 import table from '../data/match.json'
 import projects from '../data/projects.json'
+import site from '../data/site.json'
+
+const work = [
+  ...site.experience.map((j) => ({ id: j.id, title: `${j.role}, ${j.place}`, result: j.result, job: true })),
+  ...projects,
+]
 
 // Reads a job description for things my notes can back up. It only ever lists
 // what matches, and it all happens in the browser.
@@ -24,7 +30,7 @@ export function matchJob(text) {
   // Teamwork alone is not a match, every advert asks for it.
   if (found.every((s) => s.soft)) return { skills: [], projects: [] }
 
-  const ranked = projects
+  const ranked = work
     .map((p) => {
       const why = found.filter((s) => s.in.includes(p.id))
       return { project: p, why, score: why.reduce((sum, s) => sum + s.weight / Math.sqrt(s.in.length), 0) }
@@ -33,7 +39,7 @@ export function matchJob(text) {
     .sort((a, b) => b.score - a.score)
     .slice(0, 3)
 
-  return { skills: found.map((s) => s.name), projects: ranked.map((r) => ({ id: r.project.id, title: r.project.title, result: r.project.result, why: r.why.slice(0, 3).map((s) => s.name) })) }
+  return { skills: found.map((s) => s.name), projects: ranked.map((r) => ({ id: r.project.id, job: r.project.job, title: r.project.title, result: r.project.result, why: r.why.slice(0, 3).map((s) => s.name) })) }
 }
 
 export const looksLikeJob = (text) => text.trim().split(/\s+/).length >= 12

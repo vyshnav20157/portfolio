@@ -1,8 +1,6 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import brain from '../data/brain-nodes.json'
 import site from '../data/site.json'
-import { asset } from '../lib/content'
-import { ArrowIcon } from '../components/Icons'
 import ShowMe from '../components/ShowMe'
 import ThoughtCard from '../components/ThoughtCard'
 
@@ -87,6 +85,8 @@ export default function Brain({ nodes, stage, listeners, opened, onAsk }) {
   const drag = useDrag(stage)
   const corner = useRef(null)
   const options = useRef(null)
+  const root = useRef(null)
+  const name = useRef(null)
 
   const node = nodes.find((n) => n.id === picked)
   const linked = useMemo(() => colored(node?.links, nodes), [node, nodes])
@@ -109,6 +109,45 @@ export default function Brain({ nodes, stage, listeners, opened, onAsk }) {
     else stage.focus({ tour: Boolean(c) || mode === 'projects' })
   }, [stage, mode, group, node, linked, origin, nodes])
 
+  // Scrolling on fades the brain, its nodes and the text where they are.
+  useEffect(() => {
+    const el = root.current
+    const update = () => {
+      const h = window.innerHeight
+      const past = window.scrollY - Math.max(0, el.offsetHeight - h)
+      const away = Math.min(1, Math.max(0, past / (h * 0.6)))
+      el.style.setProperty('--away', away.toFixed(3))
+      stage?.setFade(away)
+    }
+    update()
+    window.addEventListener('scroll', update, { passive: true })
+    window.addEventListener('resize', update)
+    return () => {
+      window.removeEventListener('scroll', update)
+      window.removeEventListener('resize', update)
+    }
+  }, [stage])
+
+  // Where the name starts before it moves into place: the middle of its side.
+  useLayoutEffect(() => {
+    const el = name.current
+    const measure = () => {
+      const h = window.innerHeight
+      const wide = window.innerWidth >= 1024
+      const scale = wide ? 1.22 : 1.12
+      const box = el.offsetParent
+      const middle = el.offsetTop + el.offsetHeight / 2
+      const x = wide ? 0 : (box.offsetWidth - el.offsetWidth * scale) / 2 - el.offsetLeft
+      el.style.setProperty('--from-x', `${x.toFixed(1)}px`)
+      el.style.setProperty('--from-y', `${(wide ? h / 2 - middle : h * 0.02).toFixed(1)}px`)
+      el.style.setProperty('--from-scale', scale)
+    }
+    measure()
+    document.fonts.ready.then(measure)
+    window.addEventListener('resize', measure)
+    return () => window.removeEventListener('resize', measure)
+  }, [])
+
   // Runs every frame, so it writes styles directly instead of through React.
   useEffect(() => {
     const widths = new Map()
@@ -120,7 +159,7 @@ export default function Brain({ nodes, stage, listeners, opened, onAsk }) {
       for (const h of f.hubs) {
         const el = hubs.current[h.id]
         if (!el) continue
-        const seen = Math.min(1, Math.max(0, (h.front - 0.05) * 4)) * (f.ready ? 1 - f.morph * 5 : 0) * h.reached * (h.y > panel ? 0 : 1)
+        const seen = Math.min(1, Math.max(0, (h.front - 0.05) * 4)) * (f.ready ? 1 - f.fade : 0) * h.reached * (h.y > panel ? 0 : 1)
         const left = h.x > window.innerWidth - 210
         el.style.transform = `translate(${h.x.toFixed(1)}px, ${h.y.toFixed(1)}px)`
         el.style.opacity = (seen * (el.dataset.dim === 'true' ? 0.35 : 1)).toFixed(2)
@@ -193,13 +232,14 @@ export default function Brain({ nodes, stage, listeners, opened, onAsk }) {
 
   return (
     <section
+      ref={root}
       id="top"
       className="relative flex min-h-svh flex-col overflow-hidden"
       aria-labelledby="name"
       onKeyDown={(e) => e.key === 'Escape' && clear()}
     >
       <div className="absolute inset-0 cursor-grab touch-pan-y select-none active:cursor-grabbing" {...drag} />
-      <div ref={layer} className="pointer-events-none absolute inset-0" aria-hidden="true">
+      <div ref={layer} className="after pointer-events-none fixed inset-x-0 top-0 h-lvh" aria-hidden="true">
         {shown.map((n) => {
           const isLinked = linked.some((l) => l.id === n.id) || origin?.id === n.id
           return (
@@ -222,25 +262,17 @@ export default function Brain({ nodes, stage, listeners, opened, onAsk }) {
         })}
       </div>
 
-      <div className="pointer-events-none relative mx-auto flex w-full max-w-7xl flex-1 flex-col justify-between px-5 pb-[4.75rem] pt-20 sm:px-8 md:pb-8 lg:justify-center lg:pt-16 short:pb-4 short:pt-14">
+      <div style={{ opacity: 'calc(1 - var(--away, 0) * 1.3)' }} className="pointer-events-none relative mx-auto flex w-full max-w-7xl flex-1 flex-col justify-between px-5 pb-[4.75rem] pt-20 sm:px-8 md:pb-8 lg:justify-center lg:pt-16 short:pb-4 short:pt-14">
         <header className="max-w-xl">
-          <h1 id="name" className="wake text-[clamp(2.9rem,7vw,5.9rem)] tracking-[-0.03em] short:text-[3.4rem]">
+          <h1 ref={name} id="name" className="name-alone w-fit text-[clamp(2.9rem,7vw,5.9rem)] tracking-[-0.03em] short:text-[3.4rem]">
             {site.name}
           </h1>
-          <p className="wake mt-2 text-ash sm:text-lg short:mt-0 short:text-base" style={{ '--i': 1 }}>
+          <p className="wake mt-2 text-ash sm:text-lg short:mt-1 short:text-base" style={{ '--i': 1 }}>
             {site.title}
           </p>
-          <a
-            href={asset('facts.html')}
-            className="wake pointer-events-auto mt-4 hidden items-center gap-2 text-[15px] text-bone underline decoration-ember decoration-2 underline-offset-[6px] hover:text-ember lg:inline-flex short:mt-1.5"
-            style={{ '--i': 2 }}
-          >
-            Hiring and short on time? Everything on one page
-            <ArrowIcon width={16} height={16} />
-          </a>
         </header>
 
-        <div className="lg:mt-7 short:mt-4">
+        <div className="lg:mt-9 short:mt-7">
           <div ref={options} className="wake pointer-events-auto max-w-[26rem] lg:max-w-[30rem]" style={{ '--i': 3 }}>
             <div className="flex gap-7" role="group" aria-label="What to look at in the brain">
               {MODES.map((m) => (
@@ -333,7 +365,7 @@ export default function Brain({ nodes, stage, listeners, opened, onAsk }) {
         </div>
       </div>
 
-      <div ref={corner} className="pointer-events-none absolute bottom-10 right-8 hidden w-[23rem] lg:block xl:right-[max(2rem,calc(50vw-38rem))] short:bottom-5">
+      <div ref={corner} style={{ opacity: 'calc(1 - var(--away, 0) * 1.3)' }} className="pointer-events-none absolute bottom-10 right-8 hidden w-[23rem] lg:block xl:right-[max(2rem,calc(50vw-38rem))] short:bottom-5">
         {card ? (
           <div className="pointer-events-auto">{card}</div>
         ) : (

@@ -10,6 +10,15 @@
       ]
     },
     {
+      "q": "What's your work experience?",
+      "a": "I'm a research assistant in the Surrey NLP Lab, where I'm turning my MSc thesis into a paper for peer review. Before my MSc I was an AI engineer at an early-stage data resilience startup from January to July 2025. I built LLM agents that investigate failed backups, and detectors that catch ransomware early. In 2023 I was a web developer at CoSy Labs, IIIT Delhi.",
+      "next": [
+        "What did you do at the data resilience startup?",
+        "What was your MSc thesis about?",
+        "What are your skills?"
+      ]
+    },
+    {
       "q": "What's your strongest computer vision project?",
       "a": "Retinal image grading. I trained an EfficientNet-B5 as an ordinal regression model on 35,000+ fundus images, then tuned the grade thresholds and added 16-pass test-time augmentation to reach a QWK of 0.8273. My vehicle re-identification work is a close second: tuning one factor at a time lifted retrieval mAP from 45.2% to 55.6% on VeRi-776.",
       "next": [
@@ -136,7 +145,7 @@
       "What are you looking for next?"
     ],
     "skills-0": [
-      "What's your strongest computer vision project?",
+      "What's your work experience?",
       "Tell me about NLP Hub",
       "How can I contact you?"
     ],
@@ -144,6 +153,16 @@
       "Tell me about NLP Hub",
       "What are your skills?",
       "How can I contact you?"
+    ],
+    "experience-4": [
+      "What are your skills?",
+      "What's your work experience?",
+      "What are you looking for next?"
+    ],
+    "experience-5": [
+      "What was your MSc thesis about?",
+      "What's your work experience?",
+      "Tell me about your paper"
     ]
   },
   "unknown": [

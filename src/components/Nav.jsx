@@ -4,8 +4,8 @@ import { DownloadIcon, GitHubIcon, LinkedInIcon, MailIcon } from './Icons'
 
 const sections = [
   { href: '#top', label: 'Brain' },
-  { href: '#journey', label: 'Journey' },
-  { href: '#ask', label: 'Ask me' },
+  { href: '#ask', label: 'Ask my bot' },
+  { href: '#journey', label: 'About me' },
 ]
 
 function Socials({ className = '' }) {
@@ -59,7 +59,7 @@ function CvLink({ className = '' }) {
 export default function Nav({ onProjects }) {
   return (
     <>
-      <header className="fixed inset-x-0 top-0 z-40 bg-gradient-to-b from-night from-55% to-transparent">
+      <header className="after fixed inset-x-0 top-0 z-40 bg-gradient-to-b from-night from-55% to-transparent">
         <nav className="mx-auto flex h-16 max-w-7xl items-center justify-between px-5 sm:px-8" aria-label="Main">
           <a href="#top" className="font-serif text-lg tracking-tight">
             {site.name}
@@ -82,7 +82,7 @@ export default function Nav({ onProjects }) {
       </header>
 
       <nav
-        className="fixed inset-x-0 bottom-0 z-40 border-t border-rust bg-night/95 backdrop-blur pb-[env(safe-area-inset-bottom)] md:hidden"
+        className="after fixed inset-x-0 bottom-0 z-40 border-t border-rust bg-night/95 backdrop-blur pb-[env(safe-area-inset-bottom)] md:hidden"
         aria-label="Sections"
       >
         <div className="flex items-center justify-around px-2 py-1.5 text-sm">

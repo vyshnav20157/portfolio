@@ -9,6 +9,39 @@
   "cv": "CV.pdf",
   "bio": "I'm an ML engineer focused on computer vision and NLP. I did my BTech at IIIT Delhi and completed an MSc in Artificial Intelligence at the University of Surrey, where my thesis put a multimodal meme classifier (TRACE) through a 28-run controlled ablation across sarcasm, misogyny, humour and offensiveness. My work spans vehicle re-identification, medical image grading, dialect-aware NLP and vision-language models, and I co-authored a peer-reviewed paper at ACM AIware 2024 on using LLMs for code documentation.",
   "lookingFor": "Looking for AI/ML engineering roles in the UK across NLP, computer vision and generative AI, available for immediate start. I'm eligible to work full-time in the UK for two years without sponsorship (Graduate visa).",
+  "experience": [
+    {
+      "id": "research-assistant",
+      "role": "Research Assistant",
+      "place": "Surrey NLP Lab, University of Surrey",
+      "years": "Sept 2026 to now",
+      "result": "Turning my thesis on multimodal classifiers into a peer-reviewed paper",
+      "points": [
+        "Extending my MSc thesis towards a peer-reviewed publication, supervised by Dr Diptesh Kanojia.",
+        "Built its captioning pipeline (RAM++, GroundingDINO, InternVL2.5-8B and Qwen2.5-VL-7B), with captions for 44,032 images.",
+        "Re-running the six-arm ablation across several random seeds, with seed-aware testing on 84 paired comparisons."
+      ]
+    },
+    {
+      "id": "ai-engineer",
+      "role": "AI Engineer",
+      "place": "Early-stage data resilience startup, remote",
+      "years": "Jan to Jul 2025",
+      "result": "96.6% root-cause accuracy on 88 simulated backup incidents",
+      "points": [
+        "Built a 9-node LangGraph incident-response workflow with 7 MCP tool servers. It reached 96.6% root-cause accuracy on 88 simulated backup incidents.",
+        "Trained Isolation Forest and LightGBM detectors with 98.4% anomaly recall at 0.30 false alerts per tenant-day, on simulated telemetry.",
+        "Built a hybrid RAG rulebook over NIST, NCSC and MITRE ATT&CK guidance (0.99 recall@5 on 120 questions), and human-approval guardrails that let through 0 unauthorised writes in 121 red-team cases."
+      ]
+    },
+    {
+      "id": "cosy-labs",
+      "role": "Web Developer",
+      "place": "CoSy Labs, IIIT Delhi",
+      "years": "Aug to Dec 2023",
+      "points": ["Rebuilt a professor's lab website, cut its network latency by 70% and built an event page that drew more than 200 guests."]
+    }
+  ],
   "education": [
     {
       "school": "University of Surrey",

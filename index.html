@@ -21,12 +21,14 @@
       #splash {
         position: fixed; inset: 0; z-index: 100;
         background: #120708; color: #b79f9a; font: 500 14px/1.4 Inter, system-ui, sans-serif;
-        transition: background-color 900ms ease-out, visibility 0s 1100ms;
+        transition: background-color 900ms ease-out, visibility 0s 1200ms;
       }
-      #splash canvas { position: absolute; left: 0; top: 0; width: 100%; height: 100lvh; transition: opacity 1000ms ease-in; }
-      #splash p { position: absolute; bottom: max(7svh, 28px); left: 0; right: 0; margin: 0; text-align: center; font-variant-numeric: tabular-nums; transition: opacity 300ms ease-out; }
+      #splash canvas { position: absolute; left: 0; top: 0; width: 100%; height: 100lvh; transition: opacity 1100ms cubic-bezier(0.45, 0, 0.6, 1); }
+      #splash p { position: absolute; bottom: max(7svh, 28px); left: 0; right: 0; margin: 0; text-align: center; animation: breathe 2.2s ease-in-out infinite; }
+      @keyframes breathe { 50% { opacity: 0.45; } }
       #splash.done { background-color: transparent; visibility: hidden; pointer-events: none; }
-      #splash.done canvas, #splash.done p { opacity: 0; }
+      #splash.done canvas { opacity: 0; }
+      #splash.done p { display: none; }
     </style>
     <script>document.documentElement.classList.add('asleep')</script>
     <noscript><style>#splash { display: none; }</style></noscript>
@@ -34,13 +36,17 @@
   <body>
     <div id="splash" role="status">
       <canvas id="neuron" aria-hidden="true"></canvas>
-      <p><span id="splash-word">Waking up</span> <span id="splash-count" aria-hidden="true"></span></p>
+      <p>Waking up</p>
     </div>
     <script>
       // One neuron grows along the outline of the brain until its branches join up
       // as the mesh. The points are nodes of the real mesh, seen from the side the
       // 3D brain starts on (scripts/build_splash.py), so the two line up.
-      (function () {
+      //
+      // Setting up the 3D keeps the page busy for a moment, so this draws in a worker
+      // where it can't be held up. It grows at a steady pace and loading only sets
+      // how far it may go, so it never jumps ahead.
+      function neuron(scope, tell) {
         var P = atob('hm7FioLFgoHDkIjDgGvDjHHDn3vDd5TCmHzCeYrCjJvCjWrChHrCmYnCe2fCeHzBl3LBd5zBi5HBpIDAoI+/fpO/npm/dWS/a4+/pXq+i6O+api+cIW9a3W9maG9faG9bnu9nGa9qIW8e3a8g5e8ZYi8aoK8bp+8kqC8om28k6m8ZJG7fqm7lI67amK7jF+7aW66koC6YnO6hVu6fly5eoO5ZJy5Woy5dXK5b6m5hI+5g665oHS4m6u4gmW4U4e4X2y4k163hJ63blq3c6S3XYS3WpS3qW63fLC2kne2cG22p5u2Znu2eFe2q6K1T3+1lZq1rHa0o6e0SoS0gLa0rHy0XmS0SHm0dLC0X3yzoKCzinizrlGytoOyuImyS2+ynIOyqleyiLOyplGydFKyrl6xolexslexsZaxYl2wpl6wqquwTJSwUZqwtJyvhryvtlGvunOvUm+vVKOvtl6vaq+un1Gui6yuuVeuoYeum1euUZCujLmuQ3OtP26tsIatn16tvX2tvJOtXqutvm6ttZCsj7Ksc7isrWesY1WsV6msRJesrY+slGWstGqrtHursXCraaWrsaerYbKrWp+rP4CrOIGqVl+qwo+qPpKqxXWqYqaqOHmpv4WppZSpXFaoa1Sop0ionLKoisGoS46oNnOoTZ+orUioPIqoeL+nu5unV2qnZ7enW3Snf8CnuKamnrymorWlxWylNYulwpikwFyktq2khoikVrKkmUyjlVGjUWeju0yjv1GjVnyiyImiZ2ihpbyhTqigvGSezHiexoObPZybRZ+blWuaLnWakVeZMpWZtkaZz22YnkaYqbSYLYqYRWqYLoOYlbaXW7mXzn+X0IyXrLyWa8GWMW2WY8CWR6qWwaWVU7iV0nSVk76VgsiUTbSUl8eUvaqTi8iTN2qRsbORPKaRN5+QhKSPyZWOoMaOcsaOO2WOQ4uMilKLKXyLR2KKP3mKMmWKP62KjUuIecaHj0SHkT2HkzaGL5uGlS+GMX2FTl6FgVKEpWWDhkuDgXN/c41+'), n = P.length / 3, pts = [], i, j, k
         for (i = 0; i < n; i++) pts.push([0, 1, 2].map(function (c) { return (P.charCodeAt(i * 3 + c) - 128) / 80 }))
         var gap = function (a, b) { return Math.hypot(pts[a][0] - pts[b][0], pts[a][1] - pts[b][1], (pts[a][2] - pts[b][2]) * 0.4) }
@@ -68,17 +74,18 @@
         var far = at[order[order.length - 1]], load = pts.map(function () { return 1 })
         for (k = order.length - 1; k > 0; k--) load[up[order[k]]] += load[order[k]]
 
-        var el = document.getElementById('splash'), c = document.getElementById('neuron'), g = c.getContext('2d')
         var clamp = function (v) { return Math.max(0, Math.min(1, v)) }
-        var shown = 0, t0 = performance.now()
-        window.__splash = { p: 0, shown: 0 }
+        var c, g, w = 1, h = 1, r = 1, took = 2400, real = 0, shown = 0, age = 0, last = 0, full = false
+        var next = scope.requestAnimationFrame ? scope.requestAnimationFrame.bind(scope) : function (f) { scope.setTimeout(function () { f(performance.now()) }, 16) }
         var draw = function (t) {
-          if (!el.isConnected) return
-          requestAnimationFrame(draw)
-          var target = Math.max(window.__splash.p, 0.12 * clamp((t - t0) / 900))
-          shown += (target - shown) * 0.14
-          window.__splash.shown = shown
-          var w = c.clientWidth, h = c.clientHeight, r = Math.min(devicePixelRatio || 1, 2)
+          next(draw)
+          var dt = Math.min(34, last ? t - last : 16)
+          last = t
+          age += dt
+          // Slows down as it nears what has loaded, and never speeds up to catch up.
+          // The cell body has a moment alone first, while the graphics card wakes up.
+          if (age > 350) shown = Math.min(1, shown + (dt / took) * clamp((0.3 + 0.75 * real + 0.4 * (1 - real) * (1 - Math.exp(-age / 5000)) - shown) * 6))
+          if (shown === 1 && !full) { full = true; tell('grown') }
           if (c.width !== Math.round(w * r) || c.height !== Math.round(h * r)) { c.width = Math.round(w * r); c.height = Math.round(h * r) }
           g.setTransform(r, 0, 0, r, 0, 0)
           g.clearRect(0, 0, w, h)
@@ -87,7 +94,8 @@
           var H = 14 * Math.tan(14 * Math.PI / 180), W = H * w / h
           var s = w >= 1024 ? Math.min(H * 0.35, W * 0.235) : Math.min(W * 0.4, H * 0.225)
           var xy = pts.map(function (p) { var f = s * 7 / (7 - p[2] * s) * h / H; return [w / 2 + p[0] * f, h / 2 - p[1] * f] })
-          var grown = far * 1.02 * clamp(shown / 0.8), join = clamp((shown - 0.68) / 0.3)
+          var grown = far * 1.02 * Math.pow(clamp(shown / 0.86), 1.25), join = clamp((shown - 0.66) / 0.34)
+          join = join * join * (3 - 2 * join)
           if (join) {
             g.strokeStyle = 'rgba(255,106,92,' + 0.34 * join + ')'; g.lineWidth = 1; g.beginPath()
             links.forEach(function (l) { g.moveTo(xy[l[0]][0], xy[l[0]][1]); g.lineTo(xy[l[1]][0], xy[l[1]][1]) })
@@ -98,21 +106,53 @@
             var i = order[k], a = up[i], d = clamp((grown - at[a]) / (at[i] - at[a]))
             if (!d) continue
             var A = xy[a], B = xy[i], x = A[0] + (B[0] - A[0]) * d, y = A[1] + (B[1] - A[1]) * d
-            var age = clamp((grown - at[a]) / 0.6), big = Math.sqrt(load[i])
+            var old = clamp((grown - at[a]) / 0.6), big = Math.sqrt(load[i])
             g.strokeStyle = big > 2.4 ? '#ff5147' : '#ff7a6b'
-            g.lineWidth = Math.max(1, (0.9 + big * 0.75 * age * thin) * unit * 1.4)
+            g.lineWidth = Math.max(1, (0.9 + big * 0.75 * old * thin) * unit * 1.4)
             g.beginPath(); g.moveTo(A[0], A[1]); g.lineTo(x, y); g.stroke()
             g.fillStyle = d < 1 ? '#fff1e8' : 'rgba(255,217,207,' + (0.25 + 0.6 * join) + ')'
             g.beginPath(); g.arc(x, y, (d < 1 ? 2.4 : 1.7) * Math.max(0.8, unit), 0, 7); g.fill()
           }
-          var beat = 1 + 0.1 * Math.sin(t / 260), R = (11 - 7 * join) * Math.max(0.7, unit) * beat * clamp((t - t0) / 350)
+          var beat = 1 + 0.1 * Math.sin(age / 260), R = (11 - 7 * join) * Math.max(0.7, unit) * beat * clamp(age / 350)
           var glow = g.createRadialGradient(xy[root][0], xy[root][1], 0, xy[root][0], xy[root][1], R * 5 + 0.1)
           glow.addColorStop(0, 'rgba(255,81,71,.5)'); glow.addColorStop(1, 'rgba(255,81,71,0)')
           g.fillStyle = glow; g.beginPath(); g.arc(xy[root][0], xy[root][1], R * 5, 0, 7); g.fill()
           g.fillStyle = '#ff5147'; g.beginPath(); g.arc(xy[root][0], xy[root][1], R, 0, 7); g.fill()
           g.fillStyle = '#ffd9cf'; g.beginPath(); g.arc(xy[root][0], xy[root][1], R * 0.4, 0, 7); g.fill()
         }
-        requestAnimationFrame(draw)
+        return function (m) {
+          if (m.size) { w = m.size[0]; h = m.size[1]; r = m.size[2] }
+          if (m.took) took = m.took
+          if (m.load != null) real = m.load
+          if (m.canvas) { c = m.canvas; g = c.getContext('2d'); next(draw) }
+        }
+      }
+      (function () {
+        var c = document.getElementById('neuron'), quick = false, worker, send, grown
+        try { quick = !!sessionStorage.getItem('splash-seen'); sessionStorage.setItem('splash-seen', '1') } catch (e) {}
+        if (matchMedia('(prefers-reduced-motion: reduce)').matches) quick = true
+        var size = function () { return [c.clientWidth, c.clientHeight, Math.min(devicePixelRatio || 1, 2)] }
+        var ready = new Promise(function (done) { grown = done })
+        var first = { size: size(), took: quick ? 700 : 2400 }
+        try {
+          worker = new Worker(URL.createObjectURL(new Blob(['var hear = (' + neuron + ')(self, function (m) { postMessage(m) }); onmessage = function (e) { hear(e.data) }'], { type: 'text/javascript' })))
+          first.canvas = c.transferControlToOffscreen()
+          worker.onmessage = grown
+          worker.postMessage(first, [first.canvas])
+          send = function (m) { worker.postMessage(m) }
+        } catch (e) {
+          first.canvas = c
+          send = neuron(window, grown)
+          send(first)
+        }
+        var fit = function () { send({ size: size() }) }
+        addEventListener('resize', fit)
+        window.__splash = {
+          quick: quick,
+          grown: ready,
+          load: function (p) { send({ load: p }) },
+          stop: function () { removeEventListener('resize', fit); send = function () {}; if (worker) worker.terminate() },
+        }
       })()
     </script>
     <div id="root"></div>

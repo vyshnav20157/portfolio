@@ -44,9 +44,13 @@ function Match({ match, onProject }) {
         <ul className="space-y-3">
           {match.projects.map((p) => (
             <li key={p.id} className="border-l-2 border-ember pl-3">
-              <button onClick={() => onProject(p.id)} className={`text-left ${link}`}>
-                {p.title}
-              </button>
+              {p.job ? (
+                <p className="font-medium">{p.title}</p>
+              ) : (
+                <button onClick={() => onProject(p.id)} className={`text-left ${link}`}>
+                  {p.title}
+                </button>
+              )}
               <p className="mt-0.5">{p.result}</p>
               <p className="text-sm text-ash">Shows {p.why.join(', ')}</p>
             </li>
@@ -282,15 +286,36 @@ function Chat({ question, setPose, onProject }) {
 
 export default function AskMe({ question, onProject }) {
   const [pose, setPose] = useState('idle')
+  const root = useRef(null)
+
+  // Fades in as the brain fades out, and out again as the sun sets on Doha.
+  useEffect(() => {
+    const el = root.current
+    const update = () => {
+      const h = window.innerHeight
+      const { top, bottom } = el.getBoundingClientRect()
+      const seen = Math.min(1, Math.max(0, Math.min((h * 0.8 - top) / (h * 0.4), (bottom - h * 0.12) / (h * 0.33))))
+      el.style.setProperty('--seen', seen.toFixed(3))
+    }
+    update()
+    window.addEventListener('scroll', update, { passive: true })
+    window.addEventListener('resize', update)
+    return () => {
+      window.removeEventListener('scroll', update)
+      window.removeEventListener('resize', update)
+    }
+  }, [])
+
   return (
-    <section id="ask" className="relative scroll-mt-0 bg-night" aria-labelledby="ask-title">
-      <div className="mx-auto grid max-w-7xl gap-x-10 px-5 pb-28 pt-28 sm:px-8 sm:pt-32 lg:grid-cols-[1fr_1.3fr] lg:gap-x-16 short:pt-20">
+    <section ref={root} id="ask" className="relative" aria-labelledby="ask-title">
+      <div style={{ opacity: 'var(--seen, 1)' }} className="mx-auto grid max-w-7xl gap-x-10 px-5 pb-24 pt-24 sm:px-8 lg:min-h-svh lg:grid-cols-[1fr_1.3fr] lg:content-center lg:gap-x-16 lg:pb-12 lg:pt-20 short:pb-6 short:pt-[4.5rem]">
         <div className="flex flex-col">
           <h2 id="ask-title" className="text-[clamp(2.4rem,5vw,4.2rem)]">
             Ask my bot
           </h2>
-          <p className="mt-5 max-w-md text-ash short:mt-3 short:text-[15px] short:leading-normal">{site.bio}</p>
-          <p className="mt-4 max-w-md text-ash short:mt-2 short:text-[15px] short:leading-normal">Or skip the reading and ask. It only knows what I've written down for it.</p>
+          <p className="mt-5 max-w-sm text-ash sm:text-lg short:mt-3 short:text-base">
+            Ask about my life, my work or anything I've built, and it answers for me. It only knows what I've written down for it.
+          </p>
           {/* Stands on the chat box on phones, and beside it on wide screens. */}
           <Host pose={pose} className="-mt-2 mr-10 h-24 self-end lg:mr-6 lg:mt-auto lg:h-[clamp(8rem,calc(24svh-2.5rem),13rem)] lg:pt-4 short:h-32" />
         </div>

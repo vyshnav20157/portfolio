@@ -22,7 +22,7 @@ export default function App() {
   const [question, setQuestion] = useState(null)
   const [opened, setOpened] = useState(null)
 
-  // One canvas sits behind the whole page. The brain and the journey both use it.
+  // The brain's canvas sits behind the page and fades once the landing screen is left.
   useEffect(() => {
     let live = true
     let made
@@ -62,7 +62,6 @@ export default function App() {
       <Nav onProjects={() => setOpened({ mode: 'projects' })} />
       <main className="relative overflow-x-clip">
         <Brain nodes={nodes} stage={stage} listeners={listeners} opened={opened} onAsk={(q) => setQuestion({ q })} />
-        <Journey stage={stage} listeners={listeners} reduced={reduced} />
         <AskMe
           question={question}
           onProject={(id) => {
@@ -70,6 +69,7 @@ export default function App() {
             window.scrollTo(0, 0)
           }}
         />
+        <Journey reduced={reduced} />
       </main>
       <Footer />
       <Analytics />

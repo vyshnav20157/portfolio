@@ -1,5 +1,5 @@
 // Me, cut out of paper. The same figure at three ages, walked along by scroll:
-// --step swings the limbs and comes from how far down the scene you are.
+// --step swings the limbs and comes from the ground covered.
 const PAPER = '#f4e9e4'
 const FOLD = '#d3b8b0'
 const HAIR = '#2a0d12'
@@ -62,18 +62,12 @@ export default function Traveller({ stop, className, style }) {
           <g
             style={{
               transformOrigin: '60px 68px',
-              transform: kid ? 'rotate(calc(-95deg - var(--throw, 0) * 40deg))' : 'rotate(calc(var(--step, 0) * -26deg))',
+              transform: kid ? 'rotate(calc(-95deg + var(--step, 0) * -5deg))' : 'rotate(calc(var(--step, 0) * -26deg))',
             }}
           >
             <rect x="55.5" y="66" width="9" height="42" rx="4.5" fill={PAPER} />
             {kid && (
-              <g
-                style={{
-                  transformOrigin: '60px 112px',
-                  transform: 'translate(0, calc(var(--throw, 0) * 420px)) rotate(calc(var(--throw, 0) * 18deg))',
-                  opacity: 'calc(4 - var(--throw, 0) * 4)',
-                }}
-              >
+              <g>
                 <path d="M60 140l-15-34 15 7 15-7z" fill={PAPER} />
                 <path d="M60 140v-27l15-7z" fill="#ff8a7a" />
               </g>

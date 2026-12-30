@@ -41,6 +41,23 @@ function Facts() {
       <p className="mt-3">{site.bio}</p>
       {lookingFor && <p className="mt-3">{lookingFor}</p>}
 
+      <h2>Experience</h2>
+      <ul className="mt-3 space-y-5">
+        {site.experience.map((job) => (
+          <li key={job.id} className="break-inside-avoid">
+            <p>
+              <strong className="font-semibold">{job.role}</strong>, {job.place}
+              <span className="text-ash"> · {job.years}</span>
+            </p>
+            <ul className="mt-1 list-disc space-y-1 pl-5 text-[16px] text-ash marker:text-ember">
+              {job.points.map((p) => (
+                <li key={p}>{p}</li>
+              ))}
+            </ul>
+          </li>
+        ))}
+      </ul>
+
       <h2>Skills</h2>
       <dl className="mt-3 space-y-1.5 text-[16px]">
         {site.skills.map(([name, list]) => (

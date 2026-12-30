@@ -6,7 +6,7 @@ function Scene({ children, label, className = '' }) {
   return (
     <svg
       viewBox="0 0 1440 520"
-      className={`absolute bottom-14 left-1/2 aspect-[1440/520] h-[50svh] max-w-none -translate-x-1/2 overflow-visible md:bottom-0 md:h-[58svh] ${className}`}
+      className={`absolute bottom-14 left-1/2 aspect-[1440/520] h-[42svh] max-w-none -translate-x-1/2 overflow-visible md:bottom-0 md:h-[47svh] ${className}`}
       role="img"
       aria-label={label}
     >
@@ -15,9 +15,10 @@ function Scene({ children, label, className = '' }) {
   )
 }
 
-// Layers rise into place at different speeds as the scene arrives.
+// Layers rise into place at different speeds as the scene arrives, and slide past
+// at different speeds while the figure walks. The nearest moves the most.
 const Layer = ({ depth, children }) => (
-  <g style={{ transform: `translateY(calc((1 - var(--in, 0)) * ${depth}px))` }}>{children}</g>
+  <g style={{ transform: `translate(calc(var(--drift, 0) * ${depth * 0.35 - 105}px), calc((1 - var(--in, 0)) * ${depth}px))` }}>{children}</g>
 )
 
 // Repeats the ground and rooftops, mirrored, past both edges of the drawing.

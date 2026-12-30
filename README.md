@@ -51,12 +51,12 @@ For a custom domain, add `public/CNAME` containing the domain.
 
 ## How the 3D works
 
-- `src/scene/stage.js` draws one canvas behind the whole page. The same 5,876 nodes form the brain and the globe.
+- `src/scene/stage.js` draws the brain on one canvas behind the page. It fades out as the page scrolls past the landing screen.
 - `public/models/scene.bin` holds the mesh. The cortex is FreeSurfer's fsaverage5 brain, so keep
   `public/models/LICENSE.txt` next to it. `scripts/build_scene.py` rebuilds it.
-- `src/sections/Journey.jsx` turns scroll position into where the globe, plane and paper figure are.
+- `src/sections/Journey.jsx` is one sideways walk: scroll position moves the scenes, the text and the paper figure. The lengths are at the top of the file.
 - `src/scene/signal.js` finds the way along the mesh from a project to its linked nodes and draws the lit path.
-- The splash neuron is drawn by the script in `index.html`. Its points come from `scripts/build_splash.py`.
+- The splash neuron is drawn by the script in `index.html`, in a worker so loading can't make it stutter. Its points come from `scripts/build_splash.py`.
 - `src/lib/splash.js` keeps the splash up until the 3D code, mesh and fonts are in, for 9 seconds at most.
 - Without WebGL the brain is missing but every thought still opens from the list.
 
