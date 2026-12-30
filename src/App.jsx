@@ -59,11 +59,17 @@ export default function App() {
         Skip to the chatbot
       </a>
       <canvas ref={canvasRef} className="pointer-events-none fixed inset-x-0 top-0 h-lvh w-full" aria-hidden="true" />
-      <Nav onProjects={() => setOpened({ group: 'projects' })} />
+      <Nav onProjects={() => setOpened({ mode: 'projects' })} />
       <main className="relative overflow-x-clip">
         <Brain nodes={nodes} stage={stage} listeners={listeners} opened={opened} onAsk={(q) => setQuestion({ q })} />
         <Journey stage={stage} listeners={listeners} reduced={reduced} />
-        <AskMe question={question} />
+        <AskMe
+          question={question}
+          onProject={(id) => {
+            setOpened({ mode: 'projects', id })
+            window.scrollTo(0, 0)
+          }}
+        />
       </main>
       <Footer />
       <Analytics />

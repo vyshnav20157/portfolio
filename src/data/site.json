@@ -26,5 +26,14 @@
     "venue": "ACM AIware 2024",
     "summary": "A peer-reviewed comparison of GPT-3.5, GPT-4, Bard, Llama 2 and StarChat for generating code documentation. Barring StarChat, every model beat the original documentation, and the closed models outperformed the open ones.",
     "url": "https://doi.org/10.1145/3664646.3664765"
-  }
+  },
+  "skills": [
+    ["Languages", "Python, SQL (MySQL), Java, HTML/CSS, LaTeX"],
+    ["Machine learning", "PyTorch, TorchVision, timm, Hugging Face Transformers, PEFT/LoRA, OpenCLIP, scikit-learn, LightGBM, statsmodels, TensorFlow (familiar)"],
+    ["Computer vision", "CNNs, vision transformers, transfer learning, metric learning, image retrieval, GroundingDINO, RAM++"],
+    ["NLP and multimodal", "Transformer fine-tuning, LoRA on LLMs, vision-language models, prompt engineering"],
+    ["LLM applications", "LangGraph, MCP, retrieval-augmented generation (RAG), LiteLLM, Ollama, guardrails"],
+    ["Experimentation", "Ablation design, statistical significance testing, calibration and threshold analysis"],
+    ["Data and deployment", "NumPy, pandas, Matplotlib, Jupyter, FastAPI, Flask, REST APIs, PostgreSQL, MLflow, Docker, Git, Linux GPU servers, conda"]
+  ]
 }

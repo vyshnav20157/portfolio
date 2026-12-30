@@ -106,11 +106,9 @@
   pointer-events: none;
 }
 .hub[data-side="left"] span { left: auto; right: 34px; }
-.hub:hover span, .hub[data-near="true"] span { opacity: 1; }
-/* Small brains get one label at a time, the list below names the rest. */
-@media (max-width: 1023px) {
-  .hub[data-on="false"] span { opacity: 0; }
-}
+.hub:hover span, .hub[data-near="true"][data-hush="false"] span { opacity: 1; }
+.hub[data-on="true"] { z-index: 2; }
+@media (max-width: 1023px) { .hub span { font-size: 13px; } }
 
 html:has(dialog[open]) { overflow: hidden; scrollbar-gutter: stable; }
 dialog::backdrop { background: #0a0304d9; }

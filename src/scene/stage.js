@@ -11,6 +11,7 @@ import {
   MeshBasicMaterial,
   PerspectiveCamera,
   Points,
+  Object3D,
   Quaternion,
   Matrix4,
   Scene,
@@ -18,11 +19,11 @@ import {
   SphereGeometry,
   TubeGeometry,
   Vector3,
-  Vector4,
   WebGLRenderer,
 } from 'three'
 import * as glsl from './shaders'
 import { along, CITIES, toVector } from './geo'
+import { createSignals } from './signal'
 
 const EMBER = new Color('#ff5147')
 const PALE = new Color('#ffd9cf')
@@ -86,10 +87,11 @@ function buildShell(data) {
 }
 
 function buildNodes(data, points) {
-  const { node, edge, lobe, globe } = data
+  const { node, edge, lobe, globe, shade } = data
   const n = node.length
   const pos = new Float32Array(n * 3)
   const lobes = new Float32Array(n)
+  const ridge = new Float32Array(n)
   const rand = new Float32Array(n)
   const home = new Float32Array(n * 3)
   let seed = 7
@@ -99,6 +101,7 @@ function buildNodes(data, points) {
       home[i * 3 + k] = globe[i * 3 + k] / 32000
     }
     lobes[i] = lobe[node[i]]
+    ridge[i] = shade[node[i]] / 255
     seed = (seed * 16807) % 2147483647
     rand[i] = seed / 2147483647
   }
@@ -116,7 +119,7 @@ function buildNodes(data, points) {
   const aRand = new BufferAttribute(rand, 1)
   const lines = make()
   lines.setIndex(new BufferAttribute(edge, 1))
-  return { dots: make(), lines, pos }
+  return { dots: make(), lines, pos, lobes, ridge }
 }
 
 function buildPlane() {
@@ -141,7 +144,7 @@ export function createStage(canvas, data, { reduced = false, hubs = [], onFrame 
   scene.add(brain, globe)
 
   const { geometry: shellGeometry, points } = buildShell(data)
-  const { dots, lines, pos } = buildNodes(data, points)
+  const { dots, lines, pos, lobes, ridge } = buildNodes(data, points)
 
   const lobeUniforms = {
     uLobe: { value: -1 },
@@ -180,9 +183,6 @@ export function createStage(canvas, data, { reduced = false, hubs = [], onFrame 
     uMorph: { value: 0 },
     uReveal: { value: 0 },
     uSwirl: { value: reduced ? 0 : 1 },
-    uFireA: { value: new Vector4(0, 0, 0, 99) },
-    uFireB: { value: new Vector4(0, 0, 0, 99) },
-    uFireColor: { value: new Color(EMBER) },
     uBase: { value: new Color('#ff6a5c') },
     uHot: { value: PALE },
     uSize: { value: 20 },
@@ -223,20 +223,25 @@ export function createStage(canvas, data, { reduced = false, hubs = [], onFrame 
   plane.visible = false
   globe.add(plane)
 
+  const signals = createSignals({ pos, edge: data.edge, shade: ridge, reduced })
+  brain.add(signals.group)
+
   // Snap each thought to the closest real node.
   const anchors = hubs.map((h) => {
     const want = fromScan(h.at)
     const best = new Vector3()
     const p = new Vector3()
     let least = Infinity
+    let index = 0
     for (let i = 0; i < pos.length; i += 3) {
       const d = p.set(pos[i], pos[i + 1], pos[i + 2]).distanceToSquared(want)
       if (d < least) {
         least = d
+        index = i / 3
         best.copy(p)
       }
     }
-    return { id: h.id, point: best, dir: best.clone().sub(new Vector3(0, -0.1, 0)).normalize() }
+    return { id: h.id, index, lobe: lobes[index], point: best, dir: best.clone().sub(new Vector3(0, -0.1, 0)).normalize() }
   })
   const cities = Object.entries(CITIES).map(([id, c]) => {
     const dir = new Vector3(...toVector(c))
@@ -244,7 +249,8 @@ export function createStage(canvas, data, { reduced = false, hubs = [], onFrame 
   })
 
   const REST = { yaw: 1.05, pitch: 0.16 }
-  const view = { yaw: REST.yaw + (reduced ? 0 : 1.3), pitch: REST.pitch, spin: 0, cruise: -0.09, aim: null, dragging: false, touched: false }
+  // Starts side on, exactly where the splash drew it.
+  const view = { yaw: reduced ? REST.yaw : Math.PI / 2, pitch: reduced ? REST.pitch : 0, spin: 0, cruise: -0.09, aim: null, dragging: false, touched: false }
   const now = { morph: 0, lat: 20, lon: 60, zoom: 1, x: 0, y: 0, settle: reduced ? 1 : 0, lift: 0 }
   let journey = { morph: 0, lat: 20, lon: 60, zoom: 1, x: 0, y: 0, leg: -1, t: 0 }
   let lobeTarget = 0
@@ -254,7 +260,7 @@ export function createStage(canvas, data, { reduced = false, hubs = [], onFrame 
   let running = false
   let raf = 0
   let last = 0
-  let nextSpark = 3
+  let waking = !reduced
 
   function resize() {
     const w = canvas.clientWidth, h = canvas.clientHeight
@@ -275,7 +281,7 @@ export function createStage(canvas, data, { reduced = false, hubs = [], onFrame 
     const worldW = worldH * (width / height)
     const wide = width >= 1024
     const size = wide ? Math.min(worldH * 0.35, worldW * 0.235) : Math.min(worldW * 0.40, worldH * 0.225)
-    return { worldH, worldW, size, x: wide ? worldW * 0.19 : 0, y: wide ? 0 : worldH * 0.06, lift: worldH * (wide ? 0.09 : 0.05), dodge: wide ? worldW * 0.08 : 0 }
+    return { worldH, worldW, size, x: wide ? worldW * 0.19 : 0, y: wide ? 0 : worldH * 0.075, lift: worldH * (wide ? 0.09 : 0.075), dodge: wide ? worldW * 0.08 : 0, shrink: wide ? 0.14 : 0.25 }
   }
 
   const v = new Vector3()
@@ -290,21 +296,48 @@ export function createStage(canvas, data, { reduced = false, hubs = [], onFrame 
     return { x: ((v.x + 1) / 2) * width, y: ((1 - v.y) / 2) * height, front }
   }
 
+  // The turn that shows the most of these nodes at once, clear of the card.
+  const probe = new Object3D()
+  function bestTurn(nodes, avoid) {
+    const place = brainPlace()
+    const g = probe
+    g.position.set(place.x - place.dodge, place.y + place.lift, 0)
+    g.scale.setScalar(place.size * (1 - place.shrink))
+    let best = null
+    for (let pitch = -0.6; pitch <= 0.85; pitch += 0.145) {
+      for (let turn = -Math.PI; turn < Math.PI; turn += Math.PI / 18) {
+        g.rotation.set(pitch, view.yaw + turn, 0, 'XYZ')
+        g.updateMatrixWorld()
+        let score = -0.12 * Math.abs(turn) - 0.25 * Math.abs(pitch - REST.pitch)
+        nodes.forEach((a, i) => {
+          const p = project(g, a)
+          const hidden = avoid && p.x > avoid.left - (i ? 20 : 170) && p.y > avoid.top - 16
+          score += (i ? 1 : 3) * (hidden ? -0.5 : clamp(p.front / 0.4, -0.2, 1))
+        })
+        if (!best || score > best.score) best = { score, yaw: view.yaw + turn, pitch }
+      }
+    }
+    return { yaw: best.yaw, pitch: best.pitch }
+  }
+
   function draw(dt) {
     const u = uniforms
     u.uTime.value += dt
-    u.uFireA.value.w += dt
-    u.uFireB.value.w += dt
 
-    if (revealing) u.uReveal.value = Math.min(1, u.uReveal.value + dt / (reduced ? 0.01 : 2.1))
+    if (revealing) u.uReveal.value = Math.min(1, u.uReveal.value + dt / (reduced ? 0.01 : 1.7))
     const born = u.uReveal.value
     if (born > 0.45) now.settle = ease(now.settle, 1, 3.2, dt)
 
     // Turning the brain.
+    if (waking && born > 0.45) {
+      waking = false
+      if (!view.touched) view.aim = { ...REST, free: true }
+    }
+    if (view.aim?.free && Math.abs(view.aim.yaw - view.yaw) < 0.01) view.aim = null
     if (view.aim) {
       view.yaw += wrap(view.aim.yaw - view.yaw) * (1 - Math.exp(-4 * dt))
       view.pitch = ease(view.pitch, view.aim.pitch, 4, dt)
-    } else if (!view.dragging) {
+    } else if (!view.dragging && !waking) {
       view.yaw += view.spin * dt
       view.spin = ease(view.spin, reduced || view.touched ? 0 : view.cruise, view.touched ? 2.2 : 1.4, dt)
       if (!view.touched) view.pitch = ease(view.pitch, REST.pitch, 1.5, dt)
@@ -320,7 +353,7 @@ export function createStage(canvas, data, { reduced = false, hubs = [], onFrame 
     const bx = mix(0, place.x, now.settle) - place.dodge * now.lift
     const by = mix(0, place.y, now.settle) + place.lift * now.lift
     brain.position.set(bx, by, 0)
-    brain.scale.setScalar(place.size * (1 - 0.1 * now.morph) * (1 - 0.14 * now.lift))
+    brain.scale.setScalar(place.size * (1 - 0.1 * now.morph) * (1 - place.shrink * now.lift))
     brain.rotation.set(view.pitch, view.yaw, 0, 'XYZ')
     globe.position.set(now.x * place.worldW, now.y * place.worldH, 0)
     globe.scale.setScalar(Math.min(place.worldH * 0.36, place.worldW * 0.42) * now.zoom)
@@ -329,9 +362,10 @@ export function createStage(canvas, data, { reduced = false, hubs = [], onFrame 
 
     u.uMorph.value = now.morph
     u.uLobeAmount.value = ease(u.uLobeAmount.value, lobeTarget, 5, dt)
-    const body = clamp((born - 0.68) / 0.32, 0, 1) * (1 - clamp(now.morph / 0.4, 0, 1))
+    const body = clamp((born - 0.3) / 0.5, 0, 1) * (1 - clamp(now.morph / 0.4, 0, 1))
     shell.material.uniforms.uOpacity.value = body
     shell.visible = mask.visible = body > 0.002
+    signals.update(dt, body)
     const earth = clamp((now.morph - 0.55) / 0.4, 0, 1)
     sea.material.uniforms.uOpacity.value = earth
     sea.visible = earth > 0.002
@@ -356,18 +390,11 @@ export function createStage(canvas, data, { reduced = false, hubs = [], onFrame 
     })
     if (journey.leg < 0 || journey.leg >= routes.length) plane.visible = false
 
-    // Idle sparks, so the mesh feels alive before anyone touches it.
-    if (!reduced && born >= 1 && now.morph === 0 && u.uTime.value > nextSpark) {
-      const i = Math.floor(Math.random() * (pos.length / 3)) * 3
-      u.uFireB.value.set(pos[i], pos[i + 1], pos[i + 2], 0)
-      nextSpark = u.uTime.value + 3.5 + Math.random() * 3
-    }
-
     renderer.render(scene, camera)
     onFrame?.({
       ready: born >= 0.95,
       morph: now.morph,
-      hubs: now.morph < 0.2 ? anchors.map((a) => ({ id: a.id, ...project(brain, a) })) : [],
+      hubs: now.morph < 0.2 ? anchors.map((a) => ({ id: a.id, reached: signals.reached(a.id), ...project(brain, a) })) : [],
       cities: earth > 0.3 ? cities.map((c) => ({ id: c.id, ...project(globe, c) })) : [],
     })
   }
@@ -414,29 +441,38 @@ export function createStage(canvas, data, { reduced = false, hubs = [], onFrame 
     dragEnd() {
       view.dragging = false
     },
-    // Highlight a lobe and turn it to face the visitor.
-    focus({ lobe, color, id, ids, tour }) {
+    // Turn to a node or a group of them. Links send a signal along the mesh.
+    focus({ id, ids = [], lobe, color, links = [], tour, avoid }) {
+      const find = (k) => anchors.find((a) => a.id === k)
+      const picked = id ? find(id) : null
+      // Linked nodes should stand out, so the region only lights up without them.
+      const region = links.length ? null : picked ? picked.lobe : LOBES[lobe]
+      lobeTarget = region == null ? 0 : 1
+      if (region != null) {
+        lobeUniforms.uLobe.value = region
+        lobeUniforms.uLobeColor.value.set(color)
+      }
+      liftTarget = id ? 1 : 0 // make room for the card
+      const ends = links.map((l) => ({ ...find(l.id), color: l.color }))
+      if (ends.length) signals.show(picked.index, ends, color)
+      else signals.clear()
+
       view.cruise = tour ? -0.15 : -0.09
-      if (!lobe) {
-        lobeTarget = liftTarget = 0
-        view.aim = null
+      if (!id && (tour || !ids.length)) {
+        if (!view.aim?.free) view.aim = null
         if (tour) view.touched = false // spread all over, so bring them past one by one
         return
       }
-      lobeUniforms.uLobe.value = LOBES[lobe]
-      lobeUniforms.uLobeColor.value.set(color)
-      lobeTarget = 1
-      liftTarget = id ? 1 : 0 // make room for the card
-      const picked = anchors.filter((a) => (id ? a.id === id : ids.includes(a.id)))
-      const d = picked.reduce((s, a) => s.add(a.dir), new Vector3())
-      if (!id && Math.hypot(d.x, d.z) < 0.4 * picked.length) d.copy(picked[0].dir)
-      const flat = Math.hypot(d.x, d.z)
       view.touched = true
-      view.aim = { yaw: -Math.atan2(d.x, d.z) + (id ? 0.25 : 0), pitch: clamp(Math.atan2(d.y, flat) * 0.7, -0.75, 0.8) }
-      if (id && !reduced) {
-        uniforms.uFireColor.value.set(color)
-        uniforms.uFireA.value.set(picked[0].point.x, picked[0].point.y, picked[0].point.z, 0)
+      if (picked) {
+        view.aim = bestTurn([picked, ...ends], avoid)
+        return
       }
+      const group = ids.map(find)
+      const d = group.reduce((s, a) => s.add(a.dir), new Vector3())
+      if (Math.hypot(d.x, d.z) < 0.4 * group.length) d.copy(group[0].dir)
+      const flat = Math.hypot(d.x, d.z)
+      view.aim = { yaw: -Math.atan2(d.x, d.z), pitch: clamp(Math.atan2(d.y, flat) * 0.75, -0.75, 0.9) }
     },
     dispose() {
       api.run(false)

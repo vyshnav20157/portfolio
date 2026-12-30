@@ -31,12 +31,24 @@ function Socials({ className = '' }) {
   )
 }
 
+// The one button a recruiter with a minute to spare should not miss.
+function FactsLink({ className = '' }) {
+  return (
+    <a
+      href={asset('facts.html')}
+      className={`inline-flex items-center whitespace-nowrap rounded-full bg-ember px-4 py-2 text-sm font-semibold text-night transition-colors duration-300 hover:bg-bone ${className}`}
+    >
+      Hiring? Just the facts
+    </a>
+  )
+}
+
 function CvLink({ className = '' }) {
   return (
     <a
       href={asset(site.cv)}
       download
-      className={`inline-flex items-center gap-1.5 rounded-full bg-maroon px-4 py-1.5 text-sm font-medium text-bone hover:bg-ember hover:text-night transition-colors duration-300 ${className}`}
+      className={`inline-flex items-center gap-1.5 rounded-full border border-rust px-3.5 py-1.5 text-sm font-medium text-bone hover:border-bone transition-colors duration-300 ${className}`}
     >
       <DownloadIcon width={16} height={16} />
       CV
@@ -61,13 +73,11 @@ export default function Nav({ onProjects }) {
                 {s.label}
               </a>
             ))}
-            <a href={asset('facts.html')} className="text-sm text-ash underline decoration-rust underline-offset-4 hover:text-bone">
-              Just the facts
-            </a>
-            <Socials />
+            <Socials className="hidden lg:flex" />
             <CvLink />
+            <FactsLink />
           </div>
-          <CvLink className="md:hidden" />
+          <FactsLink className="md:hidden" />
         </nav>
       </header>
 
@@ -76,14 +86,14 @@ export default function Nav({ onProjects }) {
         aria-label="Sections"
       >
         <div className="flex items-center justify-around px-2 py-1.5 text-sm">
-          {sections.map((s) => (
+          <a href="#top" onClick={onProjects} className="px-2 py-2 text-ash">
+            Projects
+          </a>
+          {sections.slice(1).map((s) => (
             <a key={s.href} href={s.href} className="px-2 py-2 text-ash">
               {s.label}
             </a>
           ))}
-          <a href={asset('facts.html')} className="px-2 py-2 text-ash">
-            Facts
-          </a>
           <Socials className="-mr-1" />
         </div>
       </nav>

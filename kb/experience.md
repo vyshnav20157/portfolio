@@ -11,3 +11,7 @@ Before moving into ML I built FoodTrack, an Android app in Java that gave real-t
 ## Hackathons and volunteering
 
 I won first place at an intra-college hackathon run by the WIE and BYLD clubs at IIIT Delhi, and was a finalist at an innovative product design hackathon. I was a student mentor for first-year students at IIIT Delhi, volunteered teaching computer science to underprivileged school students with the Sampooran Saksharta NGO, and helped organise and host two events at the IIIT Delhi cultural fest.
+
+## Competitions and certifications
+
+I won first place in the senior open category of the Qatar National Scratch Coding Competition two years in a row. In 2023 I earned nine Google Cloud skill badges, covering generative AI, cloud computing fundamentals, infrastructure, networking, security and preparing data for machine learning, and I took Meta's Introduction to Mobile Development, where I built a basic app with React Native.

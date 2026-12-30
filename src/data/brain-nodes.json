@@ -1,9 +1,37 @@
 {
   "categories": [
-    { "id": "projects", "label": "Projects", "color": "#FFB45E", "show": true },
-    { "id": "approach", "label": "How I approach problems", "lobe": "Frontal", "color": "#FF5147" },
-    { "id": "views", "label": "My views on AI", "lobe": "Parietal", "color": "#FFE3D6" },
-    { "id": "hobbies", "label": "Hobbies and interests", "lobe": "Cerebellum", "color": "#D59BFF", "show": true }
+    {
+      "id": "projects",
+      "label": "Projects",
+      "color": "#FFB45E",
+      "show": true
+    },
+    {
+      "id": "skills",
+      "label": "Skills",
+      "color": "#FF8DB4"
+    },
+    {
+      "id": "approach",
+      "label": "How I approach problems",
+      "lobe": "Frontal",
+      "color": "#FF5147",
+      "next": true
+    },
+    {
+      "id": "views",
+      "label": "My views on AI",
+      "lobe": "Parietal",
+      "color": "#FFE3D6",
+      "next": true
+    },
+    {
+      "id": "hobbies",
+      "label": "Hobbies and interests",
+      "lobe": "Cerebellum",
+      "color": "#D59BFF",
+      "show": true
+    }
   ],
   "nodes": [
     {
@@ -14,7 +42,8 @@
       "title": "MSc thesis",
       "body": "Can a model built for hateful memes also read sarcasm, misogyny and humour? It takes pictures and words together to find out.",
       "ask": "What was your MSc thesis about?",
-      "at": [20, -52, 66]
+      "at": [26, -44, 64],
+      "links": ["vlm", "pytorch", "huggingface", "evidence", "python"]
     },
     {
       "id": "vehicle-reid",
@@ -24,7 +53,8 @@
       "title": "Vehicle re-identification",
       "body": "Spotting the same vehicle again on a different CCTV camera.",
       "ask": "Tell me about your vehicle re-identification project",
-      "at": [60, -40, -8]
+      "at": [60, -40, -8],
+      "links": ["metric-learning", "vision-models", "pytorch", "reproducible", "python"]
     },
     {
       "id": "nlp-hub",
@@ -34,7 +64,8 @@
       "title": "NLP Hub",
       "body": "Sentiment and sarcasm models tested across Australian, Indian and British English, and served in one place.",
       "ask": "Tell me about NLP Hub",
-      "at": [-64, -26, -4]
+      "at": [-64, -18, -10],
+      "links": ["fine-tuning", "huggingface", "docker-flask", "data-stats", "python"]
     },
     {
       "id": "knifehunter",
@@ -44,7 +75,8 @@
       "title": "KnifeHunter",
       "body": "Telling 543 classes of knife apart from their pictures.",
       "ask": "Tell me about KnifeHunter",
-      "at": [-38, -82, 6]
+      "at": [-38, -82, 6],
+      "links": ["vision-models", "pytorch", "reproducible", "python"]
     },
     {
       "id": "retinal-grading",
@@ -54,7 +86,8 @@
       "title": "Retinal image grading",
       "body": "Grading how severe diabetic retinopathy is from a photo of the back of the eye.",
       "ask": "Tell me about your retinal image grading",
-      "at": [24, -94, 8]
+      "at": [40, -82, 2],
+      "links": ["vision-models", "pytorch", "data-stats", "teamwork", "python"]
     },
     {
       "id": "aiware-paper",
@@ -64,7 +97,170 @@
       "title": "LLMs for code documentation",
       "body": "A peer-reviewed comparison of how well five large language models document code.",
       "ask": "Tell me about your paper",
-      "at": [-54, 14, 14]
+      "at": [-54, 14, 14],
+      "links": ["evidence", "teamwork", "pro-ai"]
+    },
+    {
+      "id": "python",
+      "category": "skills",
+      "group": "Languages",
+      "title": "Python",
+      "body": "My main language, for everything from training runs to scripts that save me a chore.",
+      "ask": "What are your skills?",
+      "at": [-6, 0, 74]
+    },
+    {
+      "id": "java",
+      "category": "skills",
+      "group": "Languages",
+      "title": "Java",
+      "body": "I built FoodTrack for Android with it, and a replica of the game Will Hero with JavaFX.",
+      "ask": "What did you build at IIIT Delhi?",
+      "at": [-48, -22, -32]
+    },
+    {
+      "id": "sql",
+      "category": "skills",
+      "group": "Languages",
+      "title": "SQL",
+      "body": "MySQL, which sits behind FitMatch, my fitness-meets-dating web app.",
+      "ask": "What did you build at IIIT Delhi?",
+      "at": [46, -16, -34]
+    },
+    {
+      "id": "web",
+      "category": "skills",
+      "group": "Languages",
+      "title": "Web development",
+      "body": "HTML, CSS, TypeScript and React, from a professor's lab website to a browser extension of my own.",
+      "ask": "What did you do at CoSy Labs?",
+      "at": [56, 2, -24]
+    },
+    {
+      "id": "pytorch",
+      "category": "skills",
+      "group": "Libraries",
+      "title": "PyTorch",
+      "body": "What I build and train models in, with TorchVision and timm alongside. TensorFlow is familiar ground too.",
+      "ask": "What are your skills?",
+      "at": [-8, -72, 52]
+    },
+    {
+      "id": "huggingface",
+      "category": "skills",
+      "group": "Libraries",
+      "title": "Hugging Face",
+      "body": "Transformers for the models and PEFT for LoRA. NLP Hub loads its models through Hugging Face pipelines.",
+      "ask": "Tell me about NLP Hub",
+      "at": [-56, -44, 30]
+    },
+    {
+      "id": "data-stats",
+      "category": "skills",
+      "group": "Libraries",
+      "title": "Data and statistics",
+      "body": "NumPy, pandas, scikit-learn, LightGBM, statsmodels and Matplotlib, for preparing data and checking results.",
+      "ask": "What are your skills?",
+      "at": [34, -68, 46]
+    },
+    {
+      "id": "vision-models",
+      "category": "skills",
+      "group": "Methods",
+      "title": "CNNs and transformers",
+      "body": "I've worked with CNNs like EfficientNet, ResNet, ConvNeXt, MobileNet and VGG, and with vision transformers like DeiT and Swin.",
+      "ask": "Tell me about KnifeHunter",
+      "at": [6, -94, 32]
+    },
+    {
+      "id": "metric-learning",
+      "category": "skills",
+      "group": "Methods",
+      "title": "Metric learning",
+      "body": "Teaching a model what counts as similar, using triplet loss, so it can recognise the same thing when it sees it again.",
+      "ask": "Tell me about your vehicle re-identification project",
+      "at": [58, -58, 22]
+    },
+    {
+      "id": "fine-tuning",
+      "category": "skills",
+      "group": "Methods",
+      "title": "Fine-tuning",
+      "body": "BERT-style models like RoBERTa and DistilBERT, and small LLMs with LoRA.",
+      "ask": "Tell me about NLP Hub",
+      "at": [-60, -50, 2]
+    },
+    {
+      "id": "vlm",
+      "category": "skills",
+      "group": "Methods",
+      "title": "Vision-language models",
+      "body": "I've worked with OpenCLIP, InternVL2.5 and Qwen2.5-VL, models that take in pictures and words together.",
+      "ask": "What was your MSc thesis about?",
+      "at": [50, -30, 50]
+    },
+    {
+      "id": "agents",
+      "category": "skills",
+      "group": "Methods",
+      "title": "LLM agents and RAG",
+      "body": "LangGraph workflows, MCP tools, retrieval over real documents, and guardrails. LiteLLM and Ollama for running the models.",
+      "ask": "What are your skills?",
+      "at": [44, 34, -6]
+    },
+    {
+      "id": "docker-flask",
+      "category": "skills",
+      "group": "Tools",
+      "title": "Docker and APIs",
+      "body": "FastAPI and Flask for the API, PostgreSQL for the data and MLflow for tracking. NLP Hub runs as a Dockerised Flask dashboard.",
+      "ask": "Tell me about NLP Hub",
+      "at": [-44, 6, 48]
+    },
+    {
+      "id": "git-linux",
+      "category": "skills",
+      "group": "Tools",
+      "title": "Git and Linux",
+      "body": "Git for version control, conda for environments and Linux GPU servers for training.",
+      "ask": "What are your skills?",
+      "at": [14, 44, 46]
+    },
+    {
+      "id": "editors",
+      "category": "skills",
+      "group": "Tools",
+      "title": "VS Code and friends",
+      "body": "VS Code, Jupyter, Claude Code and Codex for code, Android Studio for apps and Figma for design.",
+      "ask": "What are your skills?",
+      "at": [18, 64, 10]
+    },
+    {
+      "id": "mentoring",
+      "category": "skills",
+      "group": "Soft skills",
+      "title": "Mentoring and teaching",
+      "body": "I mentored first-year students at IIIT Delhi, and taught computer science to school students with the Sampooran Saksharta NGO.",
+      "ask": "Have you done any volunteering or mentoring?",
+      "at": [58, 14, 6]
+    },
+    {
+      "id": "teamwork",
+      "category": "skills",
+      "group": "Soft skills",
+      "title": "Working in a team",
+      "body": "I wrote a peer-reviewed paper with four co-authors, and graded retinal images as part of a student group.",
+      "ask": "Tell me about your paper",
+      "at": [-58, -6, 28]
+    },
+    {
+      "id": "organising",
+      "category": "skills",
+      "group": "Soft skills",
+      "title": "Organising events",
+      "body": "I helped organise and host two events at the IIIT Delhi cultural fest.",
+      "ask": "Have you done any volunteering or mentoring?",
+      "at": [62, -10, 24]
     },
     {
       "id": "logical",
@@ -110,8 +306,20 @@
       "body": "I am all-in and all for the usage of AI in a responsible and beneficial way. Learning how current AI models work, their limitations, and how to use them as an assistive tool to improve human productivity and creativity is my goal.",
       "at": [-38, -52, 56]
     },
-    { "id": "view-2", "category": "views", "title": "TODO", "body": "TODO", "at": [36, -54, 56] },
-    { "id": "view-3", "category": "views", "title": "TODO", "body": "TODO", "at": [-12, -64, 62] },
+    {
+      "id": "view-2",
+      "category": "views",
+      "title": "TODO",
+      "body": "TODO",
+      "at": [36, -54, 56]
+    },
+    {
+      "id": "view-3",
+      "category": "views",
+      "title": "TODO",
+      "body": "TODO",
+      "at": [-12, -64, 62]
+    },
     {
       "id": "robotics",
       "category": "hobbies",

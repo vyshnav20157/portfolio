@@ -22,13 +22,16 @@ function Facts() {
         <h1 className="text-4xl font-semibold">{site.name}</h1>
         <p className="mt-1 text-lg text-ash">{site.title}</p>
         <p className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-sm">
-          <a href={`mailto:${site.email}`} className="text-ember underline underline-offset-2">
-            {site.email}
-          </a>
+          <span className="hidden print:inline">{site.email}</span>
           <span>{site.location}</span>
           {github && <a href={github} className="text-ember underline underline-offset-2">GitHub</a>}
           {linkedin && <a href={linkedin} className="text-ember underline underline-offset-2">LinkedIn</a>}
-          <a href={asset(site.cv)} download className="text-ember underline underline-offset-2 print:hidden">
+        </p>
+        <p className="mt-5 flex flex-wrap gap-3 text-[15px] font-medium print:hidden">
+          <a href={`mailto:${site.email}`} className="rounded-full bg-ember px-5 py-2 text-night transition-colors duration-300 hover:bg-bone">
+            Email me
+          </a>
+          <a href={asset(site.cv)} download className="rounded-full border border-rust px-5 py-2 transition-colors duration-300 hover:border-bone">
             Download CV (PDF)
           </a>
         </p>
@@ -37,6 +40,16 @@ function Facts() {
       <h2>Summary</h2>
       <p className="mt-3">{site.bio}</p>
       {lookingFor && <p className="mt-3">{lookingFor}</p>}
+
+      <h2>Skills</h2>
+      <dl className="mt-3 space-y-1.5 text-[16px]">
+        {site.skills.map(([name, list]) => (
+          <div key={name} className="sm:grid sm:grid-cols-[11rem_1fr] sm:gap-4">
+            <dt className="font-semibold">{name}</dt>
+            <dd className="text-ash">{list}</dd>
+          </div>
+        ))}
+      </dl>
 
       <h2>Education</h2>
       <ul className="mt-3 space-y-1">

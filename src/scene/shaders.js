@@ -11,9 +11,7 @@ const place = /* glsl */ `
   attribute float aRand;
 
   vec3 placeNode() {
-    float born = clamp(uReveal * 1.7 - length(position) * 0.45 - aRand * 0.25, 0.0, 1.0);
-    born = 1.0 - pow(1.0 - born, 3.0);
-    vec3 brain = (uBrain * vec4(position * born, 1.0)).xyz;
+    vec3 brain = (uBrain * vec4(position, 1.0)).xyz;
     vec3 globe = (uGlobe * vec4(aGlobe, 1.0)).xyz;
     float t = clamp(uMorph * 1.5 - aRand * 0.5, 0.0, 1.0);
     t = t * t * (3.0 - 2.0 * t);
@@ -22,31 +20,22 @@ const place = /* glsl */ `
     p += drift * vec3(sin(aRand * 40.0 + position.y * 3.0), cos(aRand * 57.0), sin(aRand * 91.0)) * 0.28;
     return p;
   }
+  // The splash has already drawn the outline, so nodes wake up where they are.
+  float awake() { return smoothstep(0.0, 0.3, uReveal * 1.5 - aRand * 0.8 - length(position) * 0.2); }
 `
 
-// A thought firing: a bright ring that travels out from the node that was picked.
-const fire = /* glsl */ `
-  uniform vec4 uFireA; // xyz where, w seconds since
-  uniform vec4 uFireB;
-  uniform vec3 uFireColor;
+const lobe = /* glsl */ `
   uniform vec3 uBase;
   uniform vec3 uHot;
   uniform vec3 uLobeColor;
   uniform float uLobe;
   uniform float uLobeAmount;
-
-  float ring(vec4 f) {
-    float d = distance(position, f.xyz) + (aRand - 0.5) * 0.09;
-    float front = f.w * 1.15;
-    float trail = smoothstep(front - 0.42, front, d) * step(d, front);
-    return trail * exp(-f.w * 1.1);
-  }
   float inLobe() { return uLobeAmount * (1.0 - step(0.5, abs(aLobe - uLobe))); }
 `
 
 export const nodeVertex = /* glsl */ `
   ${place}
-  ${fire}
+  ${lobe}
   uniform float uSize;
   uniform float uTime;
   varying vec3 vColor;
@@ -54,18 +43,15 @@ export const nodeVertex = /* glsl */ `
 
   void main() {
     vec4 view = viewMatrix * vec4(placeNode(), 1.0);
-    float a = ring(uFireA), b = ring(uFireB) * 0.8;
     float lobe = inLobe() * (1.0 - uMorph);
     float twinkle = 0.75 + 0.25 * sin(uTime * (0.6 + aRand) + aRand * 60.0);
     float big = step(0.93, aRand);
     vColor = mix(uBase, uHot, big * 0.6);
     vColor = mix(vColor, uLobeColor, lobe * 0.85);
-    vColor = mix(vColor, uFireColor, clamp(a * 1.6, 0.0, 1.0));
-    vColor = mix(vColor, uHot, clamp(b * 1.4, 0.0, 1.0));
     float onBrain = (0.55 + big * 0.35) * twinkle * mix(1.0, 0.45, uLobeAmount * (1.0 - inLobe()));
     vAlpha = mix(onBrain, 0.8, uMorph);
-    vAlpha = clamp(vAlpha + (a + b) * 0.9, 0.0, 1.0) * smoothstep(0.0, 0.08, uReveal);
-    gl_PointSize = uSize * (1.0 + big * 0.9 + lobe * 0.4 + (a + b) * 1.8) * mix(1.0, 0.92, uMorph) / -view.z;
+    vAlpha *= awake();
+    gl_PointSize = uSize * (1.0 + big * 0.9 + lobe * 0.4) * mix(1.0, 0.92, uMorph) / -view.z;
     view.xyz *= 0.994; // sit just in front of the surface
     gl_Position = projectionMatrix * view;
   }
@@ -83,19 +69,15 @@ export const nodeFragment = /* glsl */ `
 
 export const lineVertex = /* glsl */ `
   ${place}
-  ${fire}
+  ${lobe}
   varying vec3 vColor;
   varying float vAlpha;
   void main() {
     vec4 view = viewMatrix * vec4(placeNode(), 1.0);
-    float a = ring(uFireA), b = ring(uFireB) * 0.8;
     float lobe = inLobe();
     vColor = mix(uBase, uLobeColor, lobe * 0.8);
-    vColor = mix(vColor, uFireColor, clamp(a * 1.6, 0.0, 1.0));
-    vColor = mix(vColor, uHot, clamp(b * 1.2, 0.0, 1.0));
-    float rest = 0.17 + lobe * 0.16 - 0.08 * uLobeAmount * (1.0 - lobe);
-    vAlpha = clamp(rest + (a + b) * 0.9, 0.0, 1.0);
-    vAlpha *= (1.0 - smoothstep(0.0, 0.3, uMorph)) * smoothstep(0.45, 0.95, uReveal);
+    vAlpha = 0.17 + lobe * 0.16 - 0.08 * uLobeAmount * (1.0 - lobe);
+    vAlpha *= (1.0 - smoothstep(0.0, 0.3, uMorph)) * awake();
     view.xyz *= 0.996;
     gl_Position = projectionMatrix * view;
   }
@@ -195,5 +177,39 @@ export const routeFragment = /* glsl */ `
     float a = (flown + ahead) * uOpacity;
     if (a < 0.01) discard;
     gl_FragColor = vec4(uColor, a);
+  }
+`
+
+// A signal on its way along the mesh, and the lit path it leaves behind.
+export const signalVertex = /* glsl */ `
+  uniform float uLength;
+  varying float vAlong;
+  void main() {
+    vAlong = uv.x * uLength;
+    vec4 view = modelViewMatrix * vec4(position, 1.0);
+    view.xyz *= 0.985; // clear of the folds next to it
+    gl_Position = projectionMatrix * view;
+  }
+`
+export const signalFragment = /* glsl */ `
+  uniform float uLength;
+  uniform float uHead;
+  uniform float uClock;
+  uniform float uOpacity;
+  uniform float uStrength;
+  uniform float uFlow;
+  uniform vec3 uFrom;
+  uniform vec3 uTo;
+  uniform vec3 uHot;
+  varying float vAlong;
+  void main() {
+    if (vAlong > uHead) discard;
+    float front = exp((vAlong - uHead) * 7.0);
+    // After the first run, small pulses keep showing which way it went.
+    float beat = fract(vAlong / 1.1 - uClock * 0.55);
+    float pulse = uFlow * smoothstep(0.8, 0.97, beat) * (1.0 - smoothstep(0.97, 1.0, beat)) * step(uLength, uHead);
+    vec3 col = mix(uFrom, uTo, smoothstep(0.1, 0.9, vAlong / uLength));
+    float hot = clamp(front + pulse * 0.8, 0.0, 1.0);
+    gl_FragColor = vec4(mix(col, uHot, hot), (0.72 + 0.28 * hot) * uStrength * uOpacity);
   }
 `

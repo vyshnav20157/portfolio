@@ -85,7 +85,8 @@
       "label": "Quadratic weighted kappa, where 1 is perfect agreement",
       "max": 1,
       "rows": [
-        ["EfficientNet-B5", 0.8273]
+        ["Baseline", 0.7179],
+        ["Final model", 0.8273]
       ]
     },
     "skill": [

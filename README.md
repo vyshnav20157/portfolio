@@ -22,9 +22,11 @@ later semantic-search phase. Without it, it writes text chunks only, which is al
 | Name, links, bio, education, publication | `src/data/site.json` |
 | Projects: text, numbers, links | `src/data/projects.json` |
 | Photos and clips behind "Show me" | `src/media/<id>/`, see `src/media/how-to-add-photos.txt` |
-| Nodes on the brain: text, lobe, position, chatbot question | `src/data/brain-nodes.json` |
+| Nodes on the brain: text, lobe, position, chatbot question, and the `links` a project sends signals to | `src/data/brain-nodes.json` |
 | The journey: countries and what happened in each | `src/data/journey.json` |
-| Chatbot suggested prompts and answers | `src/data/chat.json` |
+| Chatbot suggested prompts, answers and follow-up questions | `src/data/chat.json` |
+| Words recruiter mode looks for in a job description | `src/data/match.json` |
+| Skills on the facts page | `src/data/site.json` |
 | Chatbot knowledge base | `kb/*.md`, then `npm run kb` |
 | CV | `public/CV.pdf` |
 
@@ -53,6 +55,8 @@ For a custom domain, add `public/CNAME` containing the domain.
 - `public/models/scene.bin` holds the mesh. The cortex is FreeSurfer's fsaverage5 brain, so keep
   `public/models/LICENSE.txt` next to it. `scripts/build_scene.py` rebuilds it.
 - `src/sections/Journey.jsx` turns scroll position into where the globe, plane and paper figure are.
+- `src/scene/signal.js` finds the way along the mesh from a project to its linked nodes and draws the lit path.
+- The splash neuron is drawn by the script in `index.html`. Its points come from `scripts/build_splash.py`.
 - `src/lib/splash.js` keeps the splash up until the 3D code, mesh and fonts are in, for 9 seconds at most.
 - Without WebGL the brain is missing but every thought still opens from the list.
 

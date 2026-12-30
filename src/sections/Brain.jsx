@@ -1,15 +1,24 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import brain from '../data/brain-nodes.json'
 import site from '../data/site.json'
-import { ArrowIcon, CloseIcon } from '../components/Icons'
-import ShowMe, { hasMore } from '../components/ShowMe'
+import { asset } from '../lib/content'
+import { ArrowIcon } from '../components/Icons'
+import ShowMe from '../components/ShowMe'
+import ThoughtCard from '../components/ThoughtCard'
 
 const byCategory = Object.fromEntries(brain.categories.map((c) => [c.id, c]))
-
-const lobeOf = (n) => n.lobe ?? byCategory[n.category].lobe
+const modeOf = (n) => (n.category === 'projects' ? 'projects' : 'brain')
+const MODES = [
+  { id: 'projects', label: 'Projects', hint: 'Click a project to see what it draws on.' },
+  { id: 'brain', label: 'Pick my brain', hint: 'Drag to turn it. Click a glowing node to look inside.' },
+]
 
 function useDrag(stage) {
   const last = useRef(null)
+  const end = () => {
+    last.current = null
+    stage?.dragEnd()
+  }
   return {
     onPointerDown: (e) => {
       if (!stage || e.button > 0) return
@@ -25,96 +34,104 @@ function useDrag(stage) {
       stage.drag(e.clientX - last.current.x, touch ? 0 : e.clientY - last.current.y, (t - last.current.t) / 1000)
       last.current = { x: e.clientX, y: e.clientY, t }
     },
-    onPointerUp: () => {
-      last.current = null
-      stage?.dragEnd()
-    },
-    onPointerCancel: () => {
-      last.current = null
-      stage?.dragEnd()
-    },
+    onPointerUp: end,
+    onPointerCancel: end,
   }
 }
 
-function Card({ node, category, onStep, onShow, onClose, onAsk }) {
-  const lobe = lobeOf(node)
+// Nodes of one group. Skills are split into languages, tools and so on.
+function NodeList({ nodes, picked, onPick, className = '' }) {
+  const groups = [...new Set(nodes.map((n) => n.group))]
   return (
-    <article
-      className="animate-[rise_400ms_var(--ease-out-soft)] rounded-2xl border border-rust bg-night/85 p-5 backdrop-blur-md sm:p-6"
-      aria-live="polite"
-    >
-      <div className="flex items-start justify-between gap-4">
-        <h2 className="text-2xl sm:text-[1.7rem]">{node.title}</h2>
-        <button onClick={onClose} className="-m-2 p-2 text-ash hover:text-bone" aria-label="Close this thought">
-          <CloseIcon width={18} height={18} />
-        </button>
-      </div>
-      <p className="mt-1 flex items-start gap-2 text-sm text-ash">
-        <span className="mt-1.5 h-2 w-2 shrink-0 rounded-full" style={{ background: category.color }} aria-hidden />
-        {(lobe === 'Cerebellum' ? lobe : `${lobe} lobe`) + (node.why ? `, ${node.why}` : '')}
-      </p>
-      <p className="mt-3 text-[16px] text-bone/90">{node.body}</p>
-      <div className="mt-4 flex items-center justify-between gap-4">
-        {node.ask ? (
-          <button onClick={() => onAsk(node.ask)} className="text-sm font-medium text-ember hover:text-bone">
-            Ask my bot more
-          </button>
-        ) : (
-          <span />
-        )}
-        {!category.show && (
-          <button
-            onClick={onStep}
-            className="inline-flex items-center gap-1.5 text-sm font-medium text-bone hover:text-ember"
-          >
-            Next thought
-            <ArrowIcon width={15} height={15} />
-          </button>
-        )}
-        {category.show && hasMore(node) && (
-          <button
-            onClick={onShow}
-            className="rounded-full bg-bone px-4 py-1.5 text-sm font-medium text-night transition-colors duration-300 hover:bg-ember"
-          >
-            Show me
-          </button>
-        )}
-      </div>
-    </article>
+    <div className={className}>
+      {groups.map((g) => (
+        <div key={g ?? 'all'} className={g ? 'grid grid-cols-[4.6rem_1fr] gap-x-3 lg:grid-cols-[5.2rem_1fr] short:grid-cols-[4.4rem_1fr] short:py-0' : ''}>
+          {g && <p className="py-1 text-sm text-ash/70 lg:py-0.5 short:py-0 short:text-[13px]">{g}</p>}
+          <ul className="flex flex-wrap gap-x-4 short:gap-x-3">
+            {nodes
+              .filter((n) => n.group === g)
+              .map((n) => (
+                <li key={n.id}>
+                  <button
+                    onClick={() => onPick(n)}
+                    aria-pressed={picked === n.id}
+                    className={`py-1 text-left text-[15px] underline-offset-4 hover:text-bone hover:underline lg:py-px lg:text-sm short:block short:py-0 short:text-[13px] short:leading-[1.45] ${
+                      picked === n.id ? 'text-bone underline' : 'text-ash'
+                    }`}
+                  >
+                    {n.title}
+                  </button>
+                </li>
+              ))}
+          </ul>
+        </div>
+      ))}
+    </div>
   )
 }
 
 export default function Brain({ nodes, stage, listeners, opened, onAsk }) {
-  const [lobe, setLobe] = useState(null)
+  const [mode, setMode] = useState('brain')
+  const [group, setGroup] = useState(null)
   const [picked, setPicked] = useState(null)
   const [showing, setShowing] = useState(false)
   const hubs = useRef({})
   const layer = useRef(null)
   const drag = useDrag(stage)
-  const categories = useMemo(() => brain.categories.filter((c) => nodes.some((n) => n.category === c.id)), [nodes])
+  const corner = useRef(null)
+  const options = useRef(null)
+
   const node = nodes.find((n) => n.id === picked)
+  const linked = useMemo(
+    () => (node?.links ?? []).map((id) => nodes.find((n) => n.id === id)).filter(Boolean).map((n) => ({ ...n, color: byCategory[n.category].color })),
+    [node, nodes],
+  )
+  const shown = useMemo(() => [...nodes.filter((n) => modeOf(n) === mode), ...linked], [nodes, mode, linked])
+  const categories = brain.categories.filter((c) => c.id !== 'projects' && nodes.some((n) => n.category === c.id))
 
   useEffect(() => {
     if (!stage) return
-    const c = byCategory[node ? node.category : lobe]
-    stage.focus(
-      // Projects sit all over the brain, so only a picked one lights its lobe.
-      c ? { lobe: node ? lobeOf(node) : c.lobe, tour: !node && !c.lobe, color: c.color, id: node?.id, ids: nodes.filter((n) => n.category === c.id).map((n) => n.id) } : {},
-    )
-  }, [stage, lobe, node, nodes])
+    const c = byCategory[node?.category ?? group]
+    if (node) {
+      // The card covers a corner of the brain, or its lower edge on phones.
+      const wide = corner.current.offsetParent
+      const { left, top } = (wide ? corner : options).current.getBoundingClientRect()
+      const avoid = { left: wide ? left : -Infinity, top }
+      stage.focus({ id: node.id, color: c.color, links: linked.map(({ id, color }) => ({ id, color })), avoid })
+    }
+    else if (c?.lobe) stage.focus({ lobe: c.lobe, color: c.color, ids: nodes.filter((n) => n.category === c.id).map((n) => n.id) })
+    else stage.focus({ tour: Boolean(c) || mode === 'projects' })
+  }, [stage, mode, group, node, linked, nodes])
 
   // Runs every frame, so it writes styles directly instead of through React.
   useEffect(() => {
+    const widths = new Map()
     const place = (f) => {
       if (layer.current) layer.current.style.visibility = f.hubs.length ? 'visible' : 'hidden'
+      const labels = []
+      // On phones the options can cover the lower edge of the brain.
+      const panel = window.innerWidth < 1024 ? options.current.getBoundingClientRect().top - 8 : Infinity
       for (const h of f.hubs) {
         const el = hubs.current[h.id]
         if (!el) continue
-        const seen = Math.min(1, Math.max(0, (h.front - 0.05) * 4)) * (f.ready ? 1 - f.morph * 5 : 0)
+        const seen = Math.min(1, Math.max(0, (h.front - 0.05) * 4)) * (f.ready ? 1 - f.morph * 5 : 0) * h.reached * (h.y > panel ? 0 : 1)
+        const left = h.x > window.innerWidth - 210
         el.style.transform = `translate(${h.x.toFixed(1)}px, ${h.y.toFixed(1)}px)`
-        el.style.opacity = seen.toFixed(2)
+        el.style.opacity = (seen * (el.dataset.dim === 'true' ? 0.35 : 1)).toFixed(2)
         el.style.pointerEvents = seen > 0.4 ? 'auto' : 'none'
-        el.dataset.side = h.x > window.innerWidth - 210 ? 'left' : 'right'
+        el.dataset.side = left ? 'left' : 'right'
+        if (el.dataset.near !== 'true') continue
+        if (!widths.has(h.id)) widths.set(h.id, el.firstChild.offsetWidth + 14)
+        const w = widths.get(h.id)
+        labels.push({ el, seen, on: el.dataset.on === 'true', front: h.front, x: left ? h.x - 12 - w : h.x + 12, y: h.y - 10, w })
+      }
+      // Two labels never sit on top of each other. The nearer node keeps its name.
+      const kept = []
+      labels.sort((a, b) => b.on - a.on || b.front - a.front)
+      for (const l of labels) {
+        const free = l.seen > 0.3 && kept.every((k) => l.x > k.x + k.w || k.x > l.x + l.w || Math.abs(l.y - k.y) > 19)
+        l.el.dataset.hush = !free
+        if (free) kept.push(l)
       }
     }
     const set = listeners.current
@@ -122,30 +139,52 @@ export default function Brain({ nodes, stage, listeners, opened, onAsk }) {
     return () => set.delete(place)
   }, [listeners])
 
-  // The menu can open a group from anywhere on the page.
-  useEffect(() => {
-    if (!opened) return
-    setPicked(null)
-    setLobe(opened.group)
-  }, [opened])
-
-  const pick = useCallback((n) => {
-    setLobe(n.category)
+  const pick = (n) => {
+    setMode(modeOf(n))
+    setGroup(n.category)
     setPicked(n.id)
-  }, [])
-  const clear = () => {
+  }
+  const choose = (id) => {
+    setMode(id)
+    setGroup(null)
     setPicked(null)
-    setLobe(null)
+  }
+  const clear = () => {
+    if (picked) setPicked(null)
+    else setGroup(null)
   }
   const step = () => {
-    const thoughts = nodes.filter((n) => !byCategory[n.category].show)
+    const thoughts = nodes.filter((n) => byCategory[n.category].next)
     pick(thoughts[(thoughts.indexOf(node) + 1) % thoughts.length])
   }
-  const toggleLobe = (id) => {
-    const closing = lobe === id
+  const toggleGroup = (id) => {
     setPicked(null)
-    setLobe(closing ? null : id)
+    setGroup(group === id ? null : id)
   }
+
+  // The menu and the chatbot can open things in here from anywhere on the page.
+  useEffect(() => {
+    if (!opened) return
+    setMode(opened.mode)
+    setGroup(opened.id ? 'projects' : null)
+    setPicked(opened.id ?? null)
+  }, [opened])
+
+  const card = node && (
+    <ThoughtCard
+      key={node.id}
+      node={node}
+      category={byCategory[node.category]}
+      linked={linked}
+      onPick={pick}
+      onStep={step}
+      onShow={() => setShowing(true)}
+      onClose={() => setPicked(null)}
+      onAsk={onAsk}
+    />
+  )
+  const projects = nodes.filter((n) => n.category === 'projects')
+  const inGroup = nodes.filter((n) => n.category === (mode === 'projects' ? 'projects' : group))
 
   return (
     <section
@@ -156,122 +195,150 @@ export default function Brain({ nodes, stage, listeners, opened, onAsk }) {
     >
       <div className="absolute inset-0 cursor-grab touch-pan-y select-none active:cursor-grabbing" {...drag} />
       <div ref={layer} className="pointer-events-none absolute inset-0" aria-hidden="true">
-        {nodes.map((n) => (
-          <button
-            key={n.id}
-            ref={(el) => {
-              hubs.current[n.id] = el
-            }}
-            tabIndex={-1}
-            className="hub"
-            data-on={picked === n.id}
-            data-near={lobe === n.category}
-            style={{ '--c': byCategory[n.category].color }}
-            onClick={() => pick(n)}
-          >
-            <span>{n.title}</span>
-          </button>
-        ))}
+        {shown.map((n) => {
+          const isLinked = linked.some((l) => l.id === n.id)
+          return (
+            <button
+              key={n.id}
+              ref={(el) => {
+                hubs.current[n.id] = el
+              }}
+              tabIndex={-1}
+              className="hub"
+              data-on={picked === n.id}
+              data-near={picked === n.id || isLinked || (linked.length ? false : mode === 'projects' || group === n.category)}
+              data-dim={linked.length > 0 ? picked !== n.id && !isLinked : group !== null && group !== n.category}
+              style={{ '--c': byCategory[n.category].color }}
+              onClick={() => pick(n)}
+            >
+              <span>{n.title}</span>
+            </button>
+          )
+        })}
       </div>
 
-      <div className="pointer-events-none relative mx-auto flex w-full max-w-7xl flex-1 flex-col justify-between px-5 pb-24 pt-24 sm:px-8 md:pb-10 lg:justify-center lg:pt-20 short:pb-5 short:pt-18">
+      <div className="pointer-events-none relative mx-auto flex w-full max-w-7xl flex-1 flex-col justify-between px-5 pb-[4.75rem] pt-20 sm:px-8 md:pb-8 lg:justify-center lg:pt-16 short:pb-4 short:pt-14">
         <header className="max-w-xl">
-          <h1 id="name" className="wake text-[clamp(2.9rem,7vw,5.9rem)] short:text-[4.2rem] tracking-[-0.03em]">
+          <h1 id="name" className="wake text-[clamp(2.9rem,7vw,5.9rem)] tracking-[-0.03em] short:text-[3.4rem]">
             {site.name}
           </h1>
-          <p className="wake mt-3 text-ash sm:text-lg" style={{ '--i': 1 }}>
+          <p className="wake mt-2 text-ash sm:text-lg short:mt-0 short:text-base" style={{ '--i': 1 }}>
             {site.title}
           </p>
+          <a
+            href={asset('facts.html')}
+            className="wake pointer-events-auto mt-4 hidden items-center gap-2 text-[15px] text-bone underline decoration-ember decoration-2 underline-offset-[6px] hover:text-ember lg:inline-flex short:mt-1.5"
+            style={{ '--i': 2 }}
+          >
+            Hiring and short on time? Everything on one page
+            <ArrowIcon width={16} height={16} />
+          </a>
         </header>
 
-        <div className="lg:mt-12 short:mt-6">
-          <div className="wake pointer-events-auto max-w-sm" style={{ '--i': 3 }}>
-            <p className="hidden font-serif text-2xl font-light lg:block">Pick my brain</p>
-            <ul className="-mx-5 flex gap-2 overflow-x-auto px-5 pb-1 [scrollbar-width:none] sm:-mx-8 sm:px-8 lg:mx-0 lg:mt-3 lg:block lg:overflow-visible lg:px-0">
-              {categories.map((c) => {
-                const open = lobe === c.id
-                return (
-                  <li key={c.id} className="shrink-0 lg:border-t lg:border-rust lg:last:border-b">
+        <div className="lg:mt-7 short:mt-4">
+          <div ref={options} className="wake pointer-events-auto max-w-[26rem] lg:max-w-[30rem]" style={{ '--i': 3 }}>
+            <div className="flex gap-7" role="group" aria-label="What to look at in the brain">
+              {MODES.map((m) => (
+                <button
+                  key={m.id}
+                  onClick={() => choose(m.id)}
+                  aria-pressed={mode === m.id}
+                  className={`border-b-2 pb-1.5 font-serif text-2xl font-light transition-colors duration-300 ${
+                    mode === m.id ? 'border-ember text-bone' : 'border-transparent text-ash hover:text-bone'
+                  }`}
+                >
+                  {m.label}
+                </button>
+              ))}
+            </div>
+
+            {mode === 'projects' ? (
+              <ul className="mt-3 hidden max-w-[26rem] lg:block">
+                {projects.map((n) => (
+                  <li key={n.id} className="border-t border-rust last:border-b">
                     <button
-                      onClick={(e) => {
-                        toggleLobe(c.id)
-                        e.currentTarget.scrollIntoView({ block: 'nearest', inline: 'center', behavior: 'smooth' })
-                      }}
-                      aria-expanded={open}
-                      className={`flex items-center gap-2.5 whitespace-nowrap rounded-full border px-4 py-2 text-[15px] transition-colors duration-300 lg:w-full lg:rounded-none lg:border-0 lg:px-0 lg:py-3 lg:text-base short:py-2 ${
-                        open
-                          ? 'border-bone bg-bone text-night lg:bg-transparent lg:text-bone'
-                          : 'border-rust bg-night/70 text-ash hover:text-bone lg:bg-transparent'
+                      onClick={() => pick(n)}
+                      aria-pressed={picked === n.id}
+                      className={`flex w-full items-center gap-2.5 py-2.5 text-left transition-colors duration-300 hover:text-bone short:py-1.5 ${
+                        picked === n.id ? 'text-bone' : 'text-ash'
                       }`}
                     >
-                      <span className="h-2.5 w-2.5 rounded-full" style={{ background: c.color }} aria-hidden />
-                      {c.label}
+                      <span
+                        className={`h-2.5 w-2.5 rounded-full transition-transform duration-300 ${picked === n.id ? 'scale-150' : ''}`}
+                        style={{ background: byCategory.projects.color }}
+                        aria-hidden
+                      />
+                      {n.title}
                     </button>
-                    {open && (
-                      <ul className="hidden animate-[fade-in_400ms_ease-out] flex-wrap gap-x-4 gap-y-1 pb-3 pl-5 lg:flex">
-                        {nodes
-                          .filter((n) => n.category === c.id)
-                          .map((n) => (
-                            <li key={n.id}>
-                              <button
-                                onClick={() => pick(n)}
-                                aria-pressed={picked === n.id}
-                                className={`py-0.5 text-[15px] underline-offset-4 hover:text-bone hover:underline ${
-                                  picked === n.id ? 'text-bone underline' : 'text-ash'
-                                }`}
-                              >
-                                {n.title}
-                              </button>
-                            </li>
-                          ))}
-                      </ul>
-                    )}
                   </li>
-                )
-              })}
-            </ul>
-          </div>
-
-          {/* Phones get the chosen thought right under the chips. */}
-          <div className="pointer-events-auto mt-3 min-h-[11.5rem] lg:hidden">
-            {node ? (
-              <Card key={node.id} node={node} category={byCategory[node.category]} onStep={step} onShow={() => setShowing(true)} onClose={clear} onAsk={onAsk} />
-            ) : lobe ? (
-              <ul className="flex flex-wrap gap-2 pt-1">
-                {nodes
-                  .filter((n) => n.category === lobe)
-                  .map((n) => (
-                    <li key={n.id}>
-                      <button onClick={() => pick(n)} className="rounded-full bg-coal px-3.5 py-2 text-[15px] text-bone">
-                        {n.title}
-                      </button>
-                    </li>
-                  ))}
+                ))}
               </ul>
             ) : (
-              <p className="wake pt-2 text-[15px] text-ash" style={{ '--i': 5 }}>
-                Pick my brain. Swipe it to turn it, tap a glowing node to look inside.
-              </p>
+              <ul className="-mx-5 mt-3 flex gap-2 overflow-x-auto px-5 pb-1 [scrollbar-width:none] sm:-mx-8 sm:px-8 lg:mx-0 lg:block lg:overflow-visible lg:px-0">
+                {categories.map((c) => {
+                  const open = group === c.id
+                  return (
+                    <li key={c.id} className="shrink-0 lg:border-t lg:border-rust lg:last:border-b">
+                      <button
+                        onClick={(e) => {
+                          toggleGroup(c.id)
+                          e.currentTarget.scrollIntoView({ block: 'nearest', inline: 'center', behavior: 'smooth' })
+                        }}
+                        aria-expanded={open}
+                        className={`flex items-center gap-2.5 whitespace-nowrap rounded-full border px-4 py-2 text-[15px] transition-colors duration-300 lg:w-full lg:rounded-none lg:border-0 lg:px-0 lg:py-2 lg:text-base short:py-1 ${
+                          open
+                            ? 'border-bone bg-bone text-night lg:bg-transparent lg:text-bone'
+                            : 'border-rust bg-night/70 text-ash hover:text-bone lg:bg-transparent'
+                        }`}
+                      >
+                        <span className="h-2.5 w-2.5 rounded-full" style={{ background: c.color }} aria-hidden />
+                        {c.label}
+                      </button>
+                      {open && (
+                        <NodeList
+                          nodes={inGroup}
+                          picked={picked}
+                          onPick={pick}
+                          className="hidden animate-[fade-in_400ms_ease-out] pb-2.5 pl-5 lg:block short:pb-1"
+                        />
+                      )}
+                    </li>
+                  )
+                })}
+              </ul>
             )}
+          </div>
+
+          {/* Phones get the chosen node right under the options. */}
+          <div className="pointer-events-auto mt-3 min-h-[7.5rem] lg:hidden">
+            {card ||
+              (inGroup.length ? (
+                <NodeList
+                  nodes={inGroup}
+                  picked={picked}
+                  onPick={pick}
+                  className="max-h-[11rem] overflow-y-auto [scrollbar-color:var(--color-rust)_transparent] [scrollbar-width:thin]"
+                />
+              ) : (
+                <p className="wake pt-1 text-[15px] text-ash" style={{ '--i': 5 }}>
+                  Swipe the brain to turn it, tap a glowing node to look inside.
+                </p>
+              ))}
           </div>
         </div>
       </div>
 
-      <div className="pointer-events-none absolute bottom-10 right-8 hidden w-[22rem] lg:block xl:right-[max(2rem,calc(50vw-38rem))]">
-        {node ? (
-          <div className="pointer-events-auto">
-            <Card key={node.id} node={node} category={byCategory[node.category]} onStep={step} onShow={() => setShowing(true)} onClose={clear} onAsk={onAsk} />
-          </div>
+      <div ref={corner} className="pointer-events-none absolute bottom-10 right-8 hidden w-[23rem] lg:block xl:right-[max(2rem,calc(50vw-38rem))] short:bottom-5">
+        {card ? (
+          <div className="pointer-events-auto">{card}</div>
         ) : (
           <p className="wake flex justify-end whitespace-nowrap text-[15px] text-ash" style={{ '--i': 6 }}>
-            Drag to turn it. Click a glowing node to look inside.
+            {MODES.find((m) => m.id === mode).hint}
           </p>
         )}
       </div>
 
-      {showing && node && (
-        <ShowMe node={node} color={byCategory[node.category].color} onClose={() => setShowing(false)} />
-      )}
+      {showing && node && <ShowMe node={node} color={byCategory[node.category].color} onClose={() => setShowing(false)} />}
     </section>
   )
 }
