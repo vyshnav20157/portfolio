@@ -441,12 +441,13 @@ export function createStage(canvas, data, { reduced = false, hubs = [], onFrame 
     dragEnd() {
       view.dragging = false
     },
-    // Turn to a node or a group of them. Links send a signal along the mesh.
-    focus({ id, ids = [], lobe, color, links = [], tour, avoid }) {
+    // Turn to a node or a group of them. Links send a signal along the mesh, and
+    // so does arriving from another node.
+    focus({ id, ids = [], lobe, color, links = [], from, tour, avoid }) {
       const find = (k) => anchors.find((a) => a.id === k)
       const picked = id ? find(id) : null
       // Linked nodes should stand out, so the region only lights up without them.
-      const region = links.length ? null : picked ? picked.lobe : LOBES[lobe]
+      const region = links.length || from ? null : picked ? picked.lobe : LOBES[lobe]
       lobeTarget = region == null ? 0 : 1
       if (region != null) {
         lobeUniforms.uLobe.value = region
@@ -454,7 +455,10 @@ export function createStage(canvas, data, { reduced = false, hubs = [], onFrame 
       }
       liftTarget = id ? 1 : 0 // make room for the card
       const ends = links.map((l) => ({ ...find(l.id), color: l.color }))
-      if (ends.length) signals.show(picked.index, ends, color)
+      const origin = from && find(from.id)
+      if (origin) ends.push(origin)
+      if (origin) signals.show(origin.index, [{ ...picked, color }], from.color)
+      else if (ends.length) signals.show(picked.index, ends, color)
       else signals.clear()
 
       view.cruise = tour ? -0.15 : -0.09

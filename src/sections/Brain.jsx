@@ -70,10 +70,17 @@ function NodeList({ nodes, picked, onPick, className = '' }) {
   )
 }
 
+const colored = (ids = [], nodes) =>
+  ids
+    .map((id) => nodes.find((n) => n.id === id))
+    .filter(Boolean)
+    .map((n) => ({ ...n, color: byCategory[n.category].color }))
+
 export default function Brain({ nodes, stage, listeners, opened, onAsk }) {
   const [mode, setMode] = useState('brain')
   const [group, setGroup] = useState(null)
   const [picked, setPicked] = useState(null)
+  const [cameFrom, setCameFrom] = useState(null) // the thought that led to this one
   const [showing, setShowing] = useState(false)
   const hubs = useRef({})
   const layer = useRef(null)
@@ -82,10 +89,9 @@ export default function Brain({ nodes, stage, listeners, opened, onAsk }) {
   const options = useRef(null)
 
   const node = nodes.find((n) => n.id === picked)
-  const linked = useMemo(
-    () => (node?.links ?? []).map((id) => nodes.find((n) => n.id === id)).filter(Boolean).map((n) => ({ ...n, color: byCategory[n.category].color })),
-    [node, nodes],
-  )
+  const linked = useMemo(() => colored(node?.links, nodes), [node, nodes])
+  const leads = useMemo(() => colored(node?.leads, nodes), [node, nodes])
+  const [origin] = useMemo(() => colored(cameFrom ? [cameFrom] : [], nodes), [cameFrom, nodes])
   const shown = useMemo(() => [...nodes.filter((n) => modeOf(n) === mode), ...linked], [nodes, mode, linked])
   const categories = brain.categories.filter((c) => c.id !== 'projects' && nodes.some((n) => n.category === c.id))
 
@@ -97,11 +103,11 @@ export default function Brain({ nodes, stage, listeners, opened, onAsk }) {
       const wide = corner.current.offsetParent
       const { left, top } = (wide ? corner : options).current.getBoundingClientRect()
       const avoid = { left: wide ? left : -Infinity, top }
-      stage.focus({ id: node.id, color: c.color, links: linked.map(({ id, color }) => ({ id, color })), avoid })
+      stage.focus({ id: node.id, color: c.color, links: linked.map(({ id, color }) => ({ id, color })), from: origin, avoid })
     }
     else if (c?.lobe) stage.focus({ lobe: c.lobe, color: c.color, ids: nodes.filter((n) => n.category === c.id).map((n) => n.id) })
     else stage.focus({ tour: Boolean(c) || mode === 'projects' })
-  }, [stage, mode, group, node, linked, nodes])
+  }, [stage, mode, group, node, linked, origin, nodes])
 
   // Runs every frame, so it writes styles directly instead of through React.
   useEffect(() => {
@@ -139,7 +145,8 @@ export default function Brain({ nodes, stage, listeners, opened, onAsk }) {
     return () => set.delete(place)
   }, [listeners])
 
-  const pick = (n) => {
+  const pick = (n, from = null) => {
+    setCameFrom(from)
     setMode(modeOf(n))
     setGroup(n.category)
     setPicked(n.id)
@@ -153,10 +160,6 @@ export default function Brain({ nodes, stage, listeners, opened, onAsk }) {
     if (picked) setPicked(null)
     else setGroup(null)
   }
-  const step = () => {
-    const thoughts = nodes.filter((n) => byCategory[n.category].next)
-    pick(thoughts[(thoughts.indexOf(node) + 1) % thoughts.length])
-  }
   const toggleGroup = (id) => {
     setPicked(null)
     setGroup(group === id ? null : id)
@@ -168,6 +171,7 @@ export default function Brain({ nodes, stage, listeners, opened, onAsk }) {
     setMode(opened.mode)
     setGroup(opened.id ? 'projects' : null)
     setPicked(opened.id ?? null)
+    setCameFrom(null)
   }, [opened])
 
   const card = node && (
@@ -176,8 +180,9 @@ export default function Brain({ nodes, stage, listeners, opened, onAsk }) {
       node={node}
       category={byCategory[node.category]}
       linked={linked}
-      onPick={pick}
-      onStep={step}
+      onPick={(n) => pick(n)}
+      leads={leads}
+      onFollow={(n) => pick(n, node.id)}
       onShow={() => setShowing(true)}
       onClose={() => setPicked(null)}
       onAsk={onAsk}
@@ -196,7 +201,7 @@ export default function Brain({ nodes, stage, listeners, opened, onAsk }) {
       <div className="absolute inset-0 cursor-grab touch-pan-y select-none active:cursor-grabbing" {...drag} />
       <div ref={layer} className="pointer-events-none absolute inset-0" aria-hidden="true">
         {shown.map((n) => {
-          const isLinked = linked.some((l) => l.id === n.id)
+          const isLinked = linked.some((l) => l.id === n.id) || origin?.id === n.id
           return (
             <button
               key={n.id}
@@ -206,8 +211,8 @@ export default function Brain({ nodes, stage, listeners, opened, onAsk }) {
               tabIndex={-1}
               className="hub"
               data-on={picked === n.id}
-              data-near={picked === n.id || isLinked || (linked.length ? false : mode === 'projects' || group === n.category)}
-              data-dim={linked.length > 0 ? picked !== n.id && !isLinked : group !== null && group !== n.category}
+              data-near={picked === n.id || isLinked || (linked.length || origin ? false : mode === 'projects' || group === n.category)}
+              data-dim={linked.length > 0 || origin ? picked !== n.id && !isLinked : group !== null && group !== n.category}
               style={{ '--c': byCategory[n.category].color }}
               onClick={() => pick(n)}
             >
@@ -298,7 +303,7 @@ export default function Brain({ nodes, stage, listeners, opened, onAsk }) {
                         <NodeList
                           nodes={inGroup}
                           picked={picked}
-                          onPick={pick}
+                          onPick={(n) => pick(n)}
                           className="hidden animate-[fade-in_400ms_ease-out] pb-2.5 pl-5 lg:block short:pb-1"
                         />
                       )}
@@ -316,7 +321,7 @@ export default function Brain({ nodes, stage, listeners, opened, onAsk }) {
                 <NodeList
                   nodes={inGroup}
                   picked={picked}
-                  onPick={pick}
+                  onPick={(n) => pick(n)}
                   className="max-h-[11rem] overflow-y-auto [scrollbar-color:var(--color-rust)_transparent] [scrollbar-width:thin]"
                 />
               ) : (

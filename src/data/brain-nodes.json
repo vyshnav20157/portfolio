@@ -15,15 +15,13 @@
       "id": "approach",
       "label": "How I approach problems",
       "lobe": "Frontal",
-      "color": "#FF5147",
-      "next": true
+      "color": "#FF5147"
     },
     {
       "id": "views",
       "label": "My views on AI",
       "lobe": "Parietal",
-      "color": "#FFE3D6",
-      "next": true
+      "color": "#FFE3D6"
     },
     {
       "id": "hobbies",
@@ -102,6 +100,7 @@
     },
     {
       "id": "python",
+      "leads": ["automating", "data-stats"],
       "category": "skills",
       "group": "Languages",
       "title": "Python",
@@ -111,6 +110,7 @@
     },
     {
       "id": "java",
+      "leads": ["games", "editors"],
       "category": "skills",
       "group": "Languages",
       "title": "Java",
@@ -120,6 +120,7 @@
     },
     {
       "id": "sql",
+      "leads": ["web", "docker-flask"],
       "category": "skills",
       "group": "Languages",
       "title": "SQL",
@@ -129,6 +130,7 @@
     },
     {
       "id": "web",
+      "leads": ["sql", "editors"],
       "category": "skills",
       "group": "Languages",
       "title": "Web development",
@@ -138,6 +140,7 @@
     },
     {
       "id": "pytorch",
+      "leads": ["vision-models", "git-linux"],
       "category": "skills",
       "group": "Libraries",
       "title": "PyTorch",
@@ -147,6 +150,7 @@
     },
     {
       "id": "huggingface",
+      "leads": ["fine-tuning", "vlm"],
       "category": "skills",
       "group": "Libraries",
       "title": "Hugging Face",
@@ -156,6 +160,7 @@
     },
     {
       "id": "data-stats",
+      "leads": ["evidence", "python"],
       "category": "skills",
       "group": "Libraries",
       "title": "Data and statistics",
@@ -165,6 +170,7 @@
     },
     {
       "id": "vision-models",
+      "leads": ["metric-learning", "robotics"],
       "category": "skills",
       "group": "Methods",
       "title": "CNNs and transformers",
@@ -174,6 +180,7 @@
     },
     {
       "id": "metric-learning",
+      "leads": ["evidence", "vision-models"],
       "category": "skills",
       "group": "Methods",
       "title": "Metric learning",
@@ -183,6 +190,7 @@
     },
     {
       "id": "fine-tuning",
+      "leads": ["huggingface", "reproducible"],
       "category": "skills",
       "group": "Methods",
       "title": "Fine-tuning",
@@ -192,6 +200,7 @@
     },
     {
       "id": "vlm",
+      "leads": ["creative", "vision-models"],
       "category": "skills",
       "group": "Methods",
       "title": "Vision-language models",
@@ -201,6 +210,7 @@
     },
     {
       "id": "agents",
+      "leads": ["pro-ai", "automating"],
       "category": "skills",
       "group": "Methods",
       "title": "LLM agents and RAG",
@@ -210,6 +220,7 @@
     },
     {
       "id": "docker-flask",
+      "leads": ["agents", "git-linux"],
       "category": "skills",
       "group": "Tools",
       "title": "Docker and APIs",
@@ -219,6 +230,7 @@
     },
     {
       "id": "git-linux",
+      "leads": ["reproducible", "docker-flask"],
       "category": "skills",
       "group": "Tools",
       "title": "Git and Linux",
@@ -228,6 +240,7 @@
     },
     {
       "id": "editors",
+      "leads": ["web", "automating"],
       "category": "skills",
       "group": "Tools",
       "title": "VS Code and friends",
@@ -237,6 +250,7 @@
     },
     {
       "id": "mentoring",
+      "leads": ["emotional", "teamwork"],
       "category": "skills",
       "group": "Soft skills",
       "title": "Mentoring and teaching",
@@ -246,6 +260,7 @@
     },
     {
       "id": "teamwork",
+      "leads": ["organising", "mentoring"],
       "category": "skills",
       "group": "Soft skills",
       "title": "Working in a team",
@@ -255,6 +270,7 @@
     },
     {
       "id": "organising",
+      "leads": ["teamwork", "travel"],
       "category": "skills",
       "group": "Soft skills",
       "title": "Organising events",
@@ -264,6 +280,7 @@
     },
     {
       "id": "logical",
+      "leads": ["emotional", "evidence"],
       "category": "approach",
       "title": "Logical thinking",
       "body": "My first approach is a logical and analytical one. How best to solve a problem and why it exists in the first place.",
@@ -271,6 +288,7 @@
     },
     {
       "id": "emotional",
+      "leads": ["creative", "mentoring"],
       "category": "approach",
       "title": "Emotional thinking",
       "body": "If that fails, I try to understand the problem from an emotional perspective. How does it affect people and what are their needs?",
@@ -278,6 +296,7 @@
     },
     {
       "id": "creative",
+      "leads": ["fantasy", "logical"],
       "category": "approach",
       "title": "Creative thinking",
       "body": "If the logical and emotional approaches don't work, I try to think outside the box. What are some unconventional solutions that might work?",
@@ -285,6 +304,7 @@
     },
     {
       "id": "evidence",
+      "leads": ["reproducible", "data-stats"],
       "category": "approach",
       "title": "Evidence over hunches",
       "body": "I care about proper evaluation: ablations, calibration and significance tests. If a simpler setup does just as well, I want to know.",
@@ -293,6 +313,7 @@
     },
     {
       "id": "reproducible",
+      "leads": ["evidence", "git-linux"],
       "category": "approach",
       "title": "Reproducible runs",
       "body": "I change one thing at a time and keep every run repeatable, so I can say what made the difference.",
@@ -301,6 +322,7 @@
     },
     {
       "id": "pro-ai",
+      "leads": ["agents", "robotics"],
       "category": "views",
       "title": "Pro-AI",
       "body": "I am all-in and all for the usage of AI in a responsible and beneficial way. Learning how current AI models work, their limitations, and how to use them as an assistive tool to improve human productivity and creativity is my goal.",
@@ -322,6 +344,7 @@
     },
     {
       "id": "robotics",
+      "leads": ["pro-ai", "automating"],
       "category": "hobbies",
       "title": "Robotics",
       "body": "When the world has advanced to the point that JARVIS is a reality, why not build an Iron Man suit?",
@@ -330,6 +353,7 @@
     },
     {
       "id": "games",
+      "leads": ["logical", "fantasy"],
       "category": "hobbies",
       "title": "Video games",
       "body": "If I'm not coding, I'm probably gaming. I love games that challenge my strategic thinking. Lately it's been Clair Obscur: Expedition 33 and Manor Lords.",
@@ -338,6 +362,7 @@
     },
     {
       "id": "fantasy",
+      "leads": ["games", "creative"],
       "category": "hobbies",
       "title": "Dark fantasy worlds",
       "body": "I love dark fantasy worlds like Game of Thrones, The Witcher and Skyrim.",
@@ -346,6 +371,7 @@
     },
     {
       "id": "skies",
+      "leads": ["travel", "vlm"],
       "category": "hobbies",
       "title": "Pretty skies",
       "body": "I take photos of them. The pinkish hue at sunset is my favourite.",
@@ -354,6 +380,7 @@
     },
     {
       "id": "travel",
+      "leads": ["skies", "organising"],
       "category": "hobbies",
       "title": "Travelling",
       "body": "Scotland, the UAE, Singapore, Malaysia, Thailand, Indonesia and Hong Kong so far.",
@@ -362,6 +389,7 @@
     },
     {
       "id": "automating",
+      "leads": ["python", "agents"],
       "category": "hobbies",
       "title": "Automating chores",
       "body": "I like scripting away the mundane. I'm always chasing the most efficient way to do things.",

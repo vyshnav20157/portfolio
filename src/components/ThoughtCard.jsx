@@ -1,7 +1,26 @@
-import { ArrowIcon, CloseIcon } from './Icons'
+import { CloseIcon } from './Icons'
 import { hasMore } from './ShowMe'
 
-export default function ThoughtCard({ node, category, linked, onPick, onStep, onShow, onClose, onAsk }) {
+function Related({ label, nodes, onPick }) {
+  if (!nodes.length) return null
+  return (
+    <div className="mt-3 text-sm">
+      <p className="text-ash">{label}</p>
+      <ul className="mt-1 flex flex-wrap gap-x-4 gap-y-0.5">
+        {nodes.map((n) => (
+          <li key={n.id}>
+            <button onClick={() => onPick(n)} className="inline-flex items-center gap-1.5 py-0.5 underline-offset-4 hover:underline">
+              <span className="h-2 w-2 rounded-full" style={{ background: n.color }} aria-hidden />
+              {n.title}
+            </button>
+          </li>
+        ))}
+      </ul>
+    </div>
+  )
+}
+
+export default function ThoughtCard({ node, category, linked, leads, onPick, onFollow, onShow, onClose, onAsk }) {
   const lobe = node.lobe ?? category.lobe
   const where = node.group ?? (lobe === 'Cerebellum' ? lobe : `${lobe} lobe`)
   return (
@@ -20,21 +39,8 @@ export default function ThoughtCard({ node, category, linked, onPick, onStep, on
         {where + (node.why ? `, ${node.why}` : '')}
       </p>
       <p className="mt-3 text-[16px] text-bone/90">{node.body}</p>
-      {linked.length > 0 && (
-        <div className="mt-3 text-sm">
-          <p className="text-ash">Draws on</p>
-          <ul className="mt-1 flex flex-wrap gap-x-4 gap-y-0.5">
-            {linked.map((l) => (
-              <li key={l.id}>
-                <button onClick={() => onPick(l)} className="inline-flex items-center gap-1.5 py-0.5 underline-offset-4 hover:underline">
-                  <span className="h-2 w-2 rounded-full" style={{ background: l.color }} aria-hidden />
-                  {l.title}
-                </button>
-              </li>
-            ))}
-          </ul>
-        </div>
-      )}
+      <Related label="Draws on" nodes={linked} onPick={onPick} />
+      <Related label="Which makes me think of" nodes={leads} onPick={onFollow} />
       <div className="mt-4 flex items-center justify-between gap-4">
         {node.ask ? (
           <button onClick={() => onAsk(node.ask)} className="text-sm font-medium text-ember hover:text-bone">
@@ -42,12 +48,6 @@ export default function ThoughtCard({ node, category, linked, onPick, onStep, on
           </button>
         ) : (
           <span />
-        )}
-        {category.next && (
-          <button onClick={onStep} className="inline-flex items-center gap-1.5 text-sm font-medium text-bone hover:text-ember">
-            Next thought
-            <ArrowIcon width={15} height={15} />
-          </button>
         )}
         {category.show && hasMore(node) && (
           <button
