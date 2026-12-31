@@ -78,7 +78,7 @@ function Facts() {
         ))}
       </ul>
 
-      <h2>Publication</h2>
+      <h2>Research article</h2>
       <p className="mt-3">
         {filled(pub.title) ? <strong className="font-semibold">{pub.title}</strong> : null}
         {filled(pub.title) && '. '}

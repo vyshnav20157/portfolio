@@ -11,7 +11,7 @@
     },
     {
       "q": "What's your work experience?",
-      "a": "I'm a research assistant in the Surrey NLP Lab, where I'm turning my MSc thesis into a paper for peer review. Before my MSc I was an AI engineer at an early-stage data resilience startup from January to July 2025. The role was based in India and I worked remotely. I built a prototype that investigates failed backups and catches ransomware early. In 2023 I was a web developer at CoSy Labs, IIIT Delhi.",
+      "a": "I'm a research assistant in the Surrey NLP Lab, where I'm working towards turning my MSc thesis into a research article. Before my MSc I was an AI engineer at an early-stage data resilience startup from January to July 2025. The role was based in India and I worked remotely. I built a prototype that investigates failed backups and catches ransomware early. In 2023 I was a web developer at CoSy Labs, IIIT Delhi.",
       "next": [
         "What did you do at the data resilience startup?",
         "What was your MSc thesis about?",
@@ -32,13 +32,13 @@
       "a": "I extended TRACE, a multimodal classifier built for hateful memes, to sarcasm, misogyny, humour and offensiveness across three datasets. I built a grounded captioning pipeline over 44,032 images with two vision-language models, then ran 28 controlled training runs with paired significance testing to find where the performance really comes from. The honest answer: on sarcasm it reaches 0.83 accuracy, level with a plain text stream, and simpler single-caption setups match or beat it elsewhere.",
       "next": [
         "Tell me about NLP Hub",
-        "Tell me about your paper",
+        "Tell me about your research article",
         "What are your skills?"
       ]
     },
     {
-      "q": "Tell me about your paper",
-      "a": "I co-authored \"A Comparative Analysis of Large Language Models for Code Documentation Generation\" at ACM AIware 2024. We compared GPT-3.5, GPT-4, Bard, Llama 2 and StarChat with a checklist-based assessment. Barring StarChat, every model wrote better documentation than the original code had, the closed models beat the open ones, and file-level documentation was much weaker than inline and function-level.",
+      "q": "Tell me about your research article",
+      "a": "My undergraduate work led to a research article, \"A Comparative Analysis of Large Language Models for Code Documentation Generation\". I wrote it with four co-authors, and it was presented at ACM AIware 2024 after peer review. We compared GPT-3.5, GPT-4, Bard, Llama 2 and StarChat with a checklist-based assessment. Barring StarChat, every model wrote better documentation than the original code had, the closed models beat the open ones, and file-level documentation was much weaker than inline and function-level.",
       "next": [
         "What was your MSc thesis about?",
         "What are your skills?",
@@ -91,7 +91,7 @@
     ],
     "experience-2": [
       "Have you won any competitions?",
-      "Tell me about your paper",
+      "Tell me about your research article",
       "Where did you study?"
     ],
     "experience-3": [
@@ -116,7 +116,7 @@
     ],
     "projects-language-0": [
       "Tell me about NLP Hub",
-      "Tell me about your paper",
+      "Tell me about your research article",
       "What are your skills?"
     ],
     "projects-language-1": [
@@ -162,7 +162,7 @@
     "experience-5": [
       "What was your MSc thesis about?",
       "What's your work experience?",
-      "Tell me about your paper"
+      "Tell me about your research article"
     ]
   },
   "unknown": [

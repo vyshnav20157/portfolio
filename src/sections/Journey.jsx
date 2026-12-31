@@ -21,6 +21,7 @@ const APART = 1.16 // how far apart the countries stand, so their edges overlap
 const FROM = 0.05
 const TO = 0.9
 const END = 0.76 // where the walk stops for good
+const CLEAR = 0.07 // no text this close to a country sliding, on either side
 
 const stops = journey.stops.map((s) => ({ ...s, parts: s.parts.filter((p) => filled(p.title) && filled(p.body)) }))
 let total = LEAD
@@ -45,7 +46,7 @@ function Part({ part, refs, onFocus }) {
     <li
       ref={refs}
       onFocus={onFocus}
-      className="absolute inset-x-5 top-[12.5rem] opacity-0 [text-shadow:0_0_18px_#120708,0_0_5px_#120708b0] sm:inset-x-8 sm:max-w-[34rem] lg:left-[calc(36%+var(--slot)*(62%-30rem))] lg:right-auto lg:top-[15svh] lg:w-[30rem] short:top-[13svh]"
+      className="words absolute inset-x-5 top-[12.5rem] [text-shadow:0_0_18px_#120708,0_0_5px_#120708b0] sm:inset-x-8 sm:max-w-[34rem] lg:left-[calc(36%+var(--slot)*(62%-30rem))] lg:right-auto lg:top-[15svh] lg:w-[30rem] short:top-[13svh]"
       style={{ '--slot': part.slot }}
     >
       <p className="text-[15px]">
@@ -88,6 +89,13 @@ export default function Journey({ reduced }) {
     let stride = 0
     let alive = true
 
+    // Text is either there or not. It fades by itself once the walk passes it, so
+    // stopping halfway never leaves it half faded.
+    const say = (el, from, to) => {
+      const now = at < from ? 'before' : at < to ? 'on' : 'after'
+      if (el.dataset.words !== now) el.dataset.words = now
+    }
+
     const place = (enter, width, height, dt) => {
       // Where the camera is, and how far the figure is across the screen.
       let camera = 0
@@ -116,28 +124,16 @@ export default function Journey({ reduced }) {
         el.dataset.edges = near && offset !== 0
         el.style.setProperty('--in', i === 0 ? enter.toFixed(4) : 1)
 
-        const before = i === 0 ? clamp((at - LEAD * 0.75) / (LEAD * 0.4)) : clamp((pans[i - 1].raw - 0.6) / 0.35)
-        const after = clamp(1 - pans[i].raw / 0.35)
+        const leave = i === stops.length - 1 ? Infinity : s.start + s.length - CLEAR
         refs.current[`sky${i}`].style.opacity = i === 0 ? enter : pans[i - 1].p
-        const head = refs.current[`head${i}`]
-        head.style.opacity = before * after
-        head.style.transform = `translateX(${((1 - before) * 40 - (1 - after) * 40).toFixed(1)}px)`
-
+        say(refs.current[`head${i}`], s.start + (i ? CLEAR : 0), leave)
         s.parts.forEach((part, k) => {
-          const closing = i === stops.length - 1 && k === s.parts.length - 1
-          const inn = clamp((at - part.start) / 0.055)
-          const out = closing ? 1 : clamp((part.start + PART - at) / 0.045)
-          const li = refs.current[part.id]
-          li.style.opacity = inn * out
-          li.style.transform = `translateX(${((1 - smooth(inn)) * 36 - (1 - smooth(out)) * 36).toFixed(1)}px)`
-          li.style.pointerEvents = inn * out > 0.6 ? 'auto' : 'none'
-          li.style.zIndex = inn * out > 0.6 ? 1 : 0
+          say(refs.current[part.id], part.start, k === s.parts.length - 1 ? leave : part.start + PART)
         })
         refs.current[`look${i}`].style.opacity = i === here ? 1 : 0
       })
-      const title = clamp(1 - (at - LEAD * 0.45) / (LEAD * 0.4))
-      intro.current.style.opacity = title * enter
-      intro.current.style.transform = `translateX(${((title - 1) * 40).toFixed(1)}px)`
+      say(intro.current, -1, LEAD * 0.7)
+      intro.current.parentElement.style.opacity = enter
 
       // Legs follow the ground covered, and come to rest when the scrolling does.
       const now = (camera + x) * width
@@ -271,15 +267,17 @@ export default function Journey({ reduced }) {
         </div>
 
         <div className="relative mx-auto h-full max-w-7xl">
-          <header ref={intro} className="absolute inset-x-5 top-24 opacity-0 sm:inset-x-8 lg:top-[17svh]">
-            <h2 id="journey-title" className="max-w-xl text-[clamp(2.7rem,6.5vw,5.6rem)] tracking-[-0.03em]">
-              {journey.intro.title}
-            </h2>
-            <p className="mt-4 max-w-sm text-bone/85 sm:text-lg">{journey.intro.body}</p>
+          <header className="absolute inset-x-5 top-24 opacity-0 sm:inset-x-8 lg:top-[17svh]">
+            <div ref={intro} className="words">
+              <h2 id="journey-title" className="max-w-xl text-[clamp(2.7rem,6.5vw,5.6rem)] tracking-[-0.03em]">
+                {journey.intro.title}
+              </h2>
+              <p className="mt-4 max-w-sm text-bone/85 sm:text-lg">{journey.intro.body}</p>
+            </div>
           </header>
           {stops.map((s, i) => (
             <div key={s.id}>
-              <header ref={keep(`head${i}`)} className="absolute inset-x-5 top-20 opacity-0 sm:inset-x-8 lg:top-[15svh] lg:w-[30%] short:top-[13svh]">
+              <header ref={keep(`head${i}`)} className="words absolute inset-x-5 top-20 sm:inset-x-8 lg:top-[15svh] lg:w-[30%] short:top-[13svh]">
                 <h3 className="text-[2.7rem] leading-[0.98] tracking-[-0.03em] lg:text-[clamp(3rem,5vw,4.8rem)]">{s.country}</h3>
                 <p className="mt-1.5 text-bone/75 lg:mt-3">{s.years}</p>
                 <p className="mt-0.5 font-serif text-xl font-light lg:mt-4 lg:text-2xl">{s.heading}</p>
