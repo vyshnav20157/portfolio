@@ -156,8 +156,8 @@
       "lobe": "Frontal",
       "why": "for judgement",
       "title": "LLMs for code documentation",
-      "body": "A peer-reviewed comparison of how well five large language models document code.",
-      "ask": "Tell me about your paper",
+      "body": "A research article comparing how well five large language models document code.",
+      "ask": "Tell me about your research article",
       "at": [
         -54,
         14,
@@ -449,8 +449,8 @@
       "category": "skills",
       "group": "Soft skills",
       "title": "Working in a team",
-      "body": "I wrote a peer-reviewed paper with four co-authors, and graded retinal images as part of a student group.",
-      "ask": "Tell me about your paper",
+      "body": "I wrote a research article with four co-authors, and graded retinal images as part of a student group.",
+      "ask": "Tell me about your research article",
       "at": [
         -58,
         -6,

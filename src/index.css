@@ -150,8 +150,25 @@ dialog::backdrop { background: #0a0304d9; }
   mask-image: linear-gradient(to right, transparent, #000 11%, #000 89%, transparent);
 }
 
+/* Text on the walk. It leaves quickly, and the next one waits until it has gone. */
+.words {
+  opacity: 0;
+  pointer-events: none;
+  transform: translateX(28px);
+  transition: opacity 140ms ease-out, transform 140ms ease-out;
+}
+.words[data-words="after"] { transform: translateX(-28px); }
+.words[data-words="on"] {
+  z-index: 1;
+  opacity: 1;
+  pointer-events: auto;
+  transform: none;
+  transition: opacity 300ms ease-out 130ms, transform 420ms var(--ease-out-soft) 130ms;
+}
+
 /* The journey drawn once behind the landing screen, so its first real frames are quick. */
 .walk[data-warm] { position: fixed; inset: 0; z-index: -1; opacity: 0.02; pointer-events: none; }
+.walk[data-warm] .words { transition: none; }
 .walk[data-warm] .scene {
   visibility: visible !important;
   transform: none !important;

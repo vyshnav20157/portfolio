@@ -7,7 +7,7 @@
   "github": "https://github.com/vyshnav20157",
   "linkedin": "https://www.linkedin.com/in/vyshnav-vijay",
   "cv": "CV.pdf",
-  "bio": "I'm an ML engineer focused on computer vision and NLP. I did my BTech at IIIT Delhi and completed an MSc in Artificial Intelligence at the University of Surrey, where my thesis put a multimodal meme classifier (TRACE) through a 28-run controlled ablation across sarcasm, misogyny, humour and offensiveness. My work spans vehicle re-identification, medical image grading, dialect-aware NLP and vision-language models, and I co-authored a peer-reviewed paper at ACM AIware 2024 on using LLMs for code documentation.",
+  "bio": "I'm an ML engineer focused on computer vision and NLP. I did my BTech at IIIT Delhi and completed an MSc in Artificial Intelligence at the University of Surrey, where my thesis put a multimodal meme classifier (TRACE) through a 28-run controlled ablation across sarcasm, misogyny, humour and offensiveness. My work spans vehicle re-identification, medical image grading, dialect-aware NLP and vision-language models, and I co-authored a research article on using LLMs for code documentation, presented at ACM AIware 2024 after peer review.",
   "lookingFor": "Looking for AI/ML engineering roles in the UK across NLP, computer vision and generative AI, available for immediate start. I'm eligible to work full-time in the UK for two years without sponsorship (Graduate visa).",
   "experience": [
     {
@@ -15,9 +15,9 @@
       "role": "Research Assistant",
       "place": "Surrey NLP Lab, University of Surrey",
       "years": "Sept 2026 to now",
-      "result": "Turning my thesis on multimodal classifiers into a peer-reviewed paper",
+      "result": "Working towards a research article from my thesis on multimodal classifiers",
       "points": [
-        "Extending my MSc thesis towards a peer-reviewed publication, supervised by Dr Diptesh Kanojia.",
+        "Extending my MSc thesis towards a research article, supervised by Dr Diptesh Kanojia.",
         "Built its captioning pipeline (RAM++, GroundingDINO, InternVL2.5-8B and Qwen2.5-VL-7B), with captions for 44,032 images.",
         "Re-running the six-arm ablation across several random seeds, with seed-aware testing on 84 paired comparisons."
       ]
@@ -56,8 +56,8 @@
   ],
   "publication": {
     "title": "A Comparative Analysis of Large Language Models for Code Documentation Generation",
-    "venue": "ACM AIware 2024",
-    "summary": "A peer-reviewed comparison of GPT-3.5, GPT-4, Bard, Llama 2 and StarChat for generating code documentation. Barring StarChat, every model beat the original documentation, and the closed models outperformed the open ones.",
+    "venue": "Presented at ACM AIware 2024 after peer review",
+    "summary": "A comparison of GPT-3.5, GPT-4, Bard, Llama 2 and StarChat for generating code documentation. Barring StarChat, every model beat the original documentation, and the closed models outperformed the open ones.",
     "url": "https://doi.org/10.1145/3664646.3664765"
   },
   "skills": [

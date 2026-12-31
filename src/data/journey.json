@@ -19,10 +19,23 @@
           "body": "I grew up here because my cool dad worked as a Maintenance and Safety Supervisor at QatarEnergy LNG, the world's largest producer of liquefied natural gas."
         },
         {
-          "id": "childhood",
-          "label": "Childhood",
-          "title": "TODO: a memory from childhood in Qatar",
-          "body": "TODO: a line or two on childhood there, and what got you into computers."
+          "id": "ironman",
+          "label": "The spark",
+          "title": "My first Iron Man movie",
+          "body": "One film, and I was hooked. It's what got me into technology, AI and robotics."
+        },
+        {
+          "id": "code",
+          "label": "First code",
+          "title": "From HTML to Python",
+          "when": "8th to 11th grade",
+          "body": "I learnt HTML in 8th grade and I've been coding ever since. In 11th grade I started learning Python, the ever-versatile one."
+        },
+        {
+          "id": "scratch",
+          "label": "Won",
+          "title": "National Scratch champion, twice",
+          "body": "I got into Scratch, a visual programming language, and won Qatar's national Scratch coding competition two years in a row."
         },
         {
           "id": "red",
@@ -56,12 +69,12 @@
         },
         {
           "id": "paper",
-          "label": "Published",
-          "title": "A peer-reviewed paper at ACM AIware 2024",
+          "label": "Researched",
+          "title": "A research article at ACM AIware 2024",
           "when": "July 2024",
-          "body": "With four co-authors, I compared GPT-3.5, GPT-4, Bard, Llama 2 and StarChat at writing code documentation. Every model except StarChat beat the original docs.",
+          "body": "My undergraduate work led to a research article with four co-authors, presented at AIware 2024 after peer review. We compared GPT-3.5, GPT-4, Bard, Llama 2 and StarChat at writing code documentation. Every model except StarChat beat the original docs.",
           "link": {
-            "label": "Read the paper",
+            "label": "Read the article",
             "url": "https://doi.org/10.1145/3664646.3664765"
           }
         },
@@ -114,7 +127,7 @@
           "label": "Working",
           "title": "Research assistant, Surrey NLP Lab",
           "when": "Sept 2026 to now",
-          "body": "With Dr Diptesh Kanojia, I'm turning my thesis into a paper for peer review. I'm re-running its experiments across several random seeds, so the results hold up."
+          "body": "With Dr Diptesh Kanojia, I'm working towards turning my MSc thesis into a research article. I'm re-running its experiments across several random seeds, so the results hold up."
         },
         {
           "id": "why",

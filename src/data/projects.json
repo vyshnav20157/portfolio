@@ -218,7 +218,7 @@
     "title": "LLMs for code documentation (ACM AIWare 2024)",
     "problem": "How well can large language models document code?",
     "approach": "Compared GPT-3.5, GPT-4, Bard, Llama 2 and StarChat on accuracy, completeness, relevance, understandability, readability and generation time, using a checklist-based assessment to reduce subjectivity.",
-    "result": "Peer-reviewed, ACM AIware 2024",
+    "result": "Research article, ACM AIware 2024",
     "stack": [
       "LLMs",
       "Software engineering",

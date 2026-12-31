@@ -93,7 +93,7 @@ function Project({ p, color }) {
   const links = [
     [p.links.demo, 'Try it live'],
     [p.links.github, 'See the code'],
-    [p.links.writeup, 'Read the paper'],
+    [p.links.writeup, 'Read the article'],
   ].filter(([url]) => filled(url))
   const blocks = [
     ['The problem', p.problem],

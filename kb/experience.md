@@ -22,4 +22,4 @@ From January to July 2025 I was an AI engineer at an early-stage data resilience
 
 ## Research assistant at the Surrey NLP Lab
 
-Since September 2026 I've been a research assistant in the Surrey NLP Lab at the University of Surrey, supervised by Dr Diptesh Kanojia. I'm extending my MSc thesis towards a peer-reviewed publication, re-running its ablations across several random seeds and testing which results hold up.
+Since September 2026 I've been a research assistant in the Surrey NLP Lab at the University of Surrey, supervised by Dr Diptesh Kanojia. I'm extending my MSc thesis towards a research article, re-running its ablations across several random seeds and testing which results hold up.
