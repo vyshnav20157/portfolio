@@ -61,7 +61,7 @@ function Match({ match, onProject }) {
         <p className="text-sm text-ash">Skills you asked for that I have</p>
         <p className="mt-0.5">{match.skills.join(', ')}</p>
       </div>
-      <p>I can work full-time in the UK for two years without sponsorship, on the Graduate visa.</p>
+      <p>I'm open to relocating anywhere. In the UK, I can work full-time for two years without sponsorship, on the Graduate visa.</p>
       <p className="flex flex-wrap gap-x-5 gap-y-1">
         <a href={`mailto:${site.email}`} className={link}>
           Email me
