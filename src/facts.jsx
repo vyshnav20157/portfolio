@@ -92,7 +92,8 @@ function Facts() {
 
       <h2>Projects</h2>
       <ul className="mt-3 space-y-4">
-        {projects.map((p) => {
+        {/* Work done in a job is under Experience already. */}
+        {projects.filter((p) => !p.job).map((p) => {
           const result = filled(p.result)
           const problem = filled(p.problem)
           const github = p.links?.github

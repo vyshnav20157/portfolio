@@ -1,5 +1,55 @@
 [
   {
+    "id": "data-resilience",
+    "object": "Server rack",
+    "job": true,
+    "title": "Agents for backup and ransomware incidents",
+    "problem": "When a backup fails or ransomware starts encrypting files, someone has to work out what happened, and what is safe to restore, before more data is lost.",
+    "approach": "As an AI engineer at an early-stage data resilience startup, I built a working prototype. It turns events from three backup vendors' formats into one stream. Isolation Forest flags odd backup jobs, and LightGBM spots files being encrypted. A 9-node LangGraph workflow then investigates through 7 MCP tool servers, checks a rulebook built from NIST, NCSC and MITRE ATT&CK guidance, and writes a plan for a person to approve.",
+    "result": "96.6% root-cause accuracy on 88 simulated scenarios",
+    "stack": [
+      "LangGraph",
+      "MCP",
+      "RAG",
+      "LightGBM",
+      "Isolation Forest",
+      "FastAPI"
+    ],
+    "links": {
+      "github": null,
+      "writeup": null,
+      "demo": null
+    },
+    "numbers": {
+      "label": "Results on simulated data, in percent",
+      "max": 100,
+      "rows": [
+        [
+          "Root cause named correctly",
+          96.6
+        ],
+        [
+          "Backup anomalies caught",
+          98.4
+        ],
+        [
+          "Right rulebook passage in the top five",
+          99
+        ]
+      ]
+    },
+    "findings": [
+      "Simulated ransomware was caught after a median of 26 encrypted files.",
+      "No unauthorised change got through in 121 red-team cases.",
+      "The root-cause figure comes from the workflow's rule-based fallbacks. It hasn't been measured with a language model running yet.",
+      "A simple statistical rule ranked anomalies about as well as Isolation Forest, but raised more than twice as many false alerts."
+    ],
+    "skill": [
+      "Guardrails for agents",
+      "An agent can be tricked, so it never holds the keys. Only one step can change anything, there is no language model in it, and it waits for a person's approval."
+    ]
+  },
+  {
     "id": "vehicle-reid",
     "object": "CCTV camera",
     "title": "Vehicle re-identification pipeline",

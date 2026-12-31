@@ -35,7 +35,7 @@
    "id": "experience-4",
    "source": "experience.md",
    "title": "AI engineer at a data resilience startup",
-   "text": "From January to July 2025 I worked remotely as an AI engineer at an early-stage data resilience startup. I built a LangGraph incident-response workflow with nine nodes and seven MCP tool servers, which found the right root cause in 96.6% of 88 simulated backup incidents. I trained Isolation Forest and LightGBM detectors for anomalies and ransomware, reaching 98.4% anomaly recall on simulated telemetry. I also built a RAG rulebook over NIST, NCSC and MITRE ATT&CK guidance, and guardrails that need a human's approval before anything changes."
+   "text": "From January to July 2025 I was an AI engineer at an early-stage data resilience startup. The role was based in India and I worked remotely. I built a prototype that spots failed backups and ransomware early, works out what happened and plans the fix. Isolation Forest and LightGBM detectors watch simulated backup data, catching 98.4% of anomalies, and ransomware after a median of 26 encrypted files. A LangGraph workflow with nine nodes and seven MCP tool servers then investigates, using a RAG rulebook of NIST, NCSC and MITRE ATT&CK guidance. Its rule-based fallbacks named the right root cause in 96.6% of 88 simulated scenarios. It hasn't been measured with a language model running yet. A person has to approve before anything changes, and none of 121 red-team cases got an unauthorised change through."
   },
   {
    "id": "experience-5",
@@ -47,7 +47,7 @@
    "id": "interests-0",
    "source": "interests.md",
    "title": "Interests and hobbies",
-   "text": "Outside work I have a lot of interests:\nI've been wanting to get into robotics, just waiting to splurge a lot of money into components and go crazy with it.\nI like making my life easier with scripting and automating mundane tasks. I'm always chasing the most efficient and productive ways to do things.\nI like watching TV Series and playing video games. I love dark fantasy worlds like Game of Thrones, The Witcher, and Skyrim. Recently I have been playing Clair Obscur: Expedition 33 and Manor Lords.\nI like travelling and I have travelled to a lot of countries - Scotland, UAE, Singapore, Malaysia, Thailand, Indonesia, Hong Kong.\nI like taking photos of pretty skies. I love the pinkish hue of the sky during sunset.\nI love the colour Red, maybe because it is a very strong and intense colour and it reminds me of Qatar's maroon."
+   "text": "Outside work I have a lot of interests:\nI like electronics and IoT. I got my LED strip talking to my computer over Bluetooth and built my own app to control it.\nI've been wanting to get into robotics, just waiting to splurge a lot of money into components and go crazy with it.\nI like making my life easier with scripting and automating mundane tasks. I'm always chasing the most efficient and productive ways to do things.\nI like watching TV Series and playing video games. Recently I have been playing Clair Obscur: Expedition 33 and Manor Lords.\nI like reading, and I'm interested in neurology and human psychology.\nI like travelling and I have travelled to a lot of countries - Scotland, UAE, Singapore, Malaysia, Thailand, Indonesia, Hong Kong.\nI like taking photos of pretty skies. I love the pinkish hue of the sky during sunset.\nI love the colour Red, maybe because it is a very strong and intense colour and it reminds me of Qatar's maroon."
   },
   {
    "id": "journey-0",

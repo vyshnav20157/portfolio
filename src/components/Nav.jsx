@@ -56,7 +56,7 @@ function CvLink({ className = '' }) {
   )
 }
 
-export default function Nav({ onProjects }) {
+export default function Nav() {
   return (
     <>
       <header className="after fixed inset-x-0 top-0 z-40 bg-gradient-to-b from-night from-55% to-transparent">
@@ -65,9 +65,6 @@ export default function Nav({ onProjects }) {
             {site.name}
           </a>
           <div className="hidden items-center gap-6 md:flex">
-            <a href="#top" onClick={onProjects} className="text-sm text-ash hover:text-bone transition-colors duration-300">
-              Projects
-            </a>
             {sections.map((s) => (
               <a key={s.href} href={s.href} className="text-sm text-ash hover:text-bone transition-colors duration-300">
                 {s.label}
@@ -86,9 +83,6 @@ export default function Nav({ onProjects }) {
         aria-label="Sections"
       >
         <div className="flex items-center justify-around px-2 py-1.5 text-sm">
-          <a href="#top" onClick={onProjects} className="px-2 py-2 text-ash">
-            Projects
-          </a>
           {sections.slice(1).map((s) => (
             <a key={s.href} href={s.href} className="px-2 py-2 text-ash">
               {s.label}

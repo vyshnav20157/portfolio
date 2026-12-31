@@ -208,7 +208,7 @@ export function createStage(canvas, data, { reduced = false, hubs = [], onFrame 
     const worldW = worldH * (width / height)
     const wide = width >= 1024
     const size = wide ? Math.min(worldH * 0.35, worldW * 0.235) : Math.min(worldW * 0.40, worldH * 0.225)
-    return { worldH, worldW, size, x: wide ? worldW * 0.19 : 0, y: wide ? 0 : worldH * 0.075, lift: worldH * (wide ? 0.09 : 0.075), dodge: wide ? worldW * 0.08 : 0, shrink: wide ? 0.14 : 0.25 }
+    return { worldH, worldW, size, x: wide ? worldW * 0.19 : 0, y: wide ? 0 : worldH * 0.075, lift: worldH * (wide ? 0.09 : 0.082), dodge: wide ? worldW * 0.08 : 0, shrink: wide ? 0.14 : 0.34 }
   }
 
   const v = new Vector3()

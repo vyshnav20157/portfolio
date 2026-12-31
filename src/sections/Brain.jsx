@@ -204,7 +204,7 @@ export default function Brain({ nodes, stage, listeners, opened, onAsk }) {
     setGroup(group === id ? null : id)
   }
 
-  // The menu and the chatbot can open things in here from anywhere on the page.
+  // The chatbot can open a project in here from further down the page.
   useEffect(() => {
     if (!opened) return
     setMode(opened.mode)
@@ -267,7 +267,7 @@ export default function Brain({ nodes, stage, listeners, opened, onAsk }) {
           <h1 ref={name} id="name" className="name-alone w-fit text-[clamp(2.9rem,7vw,5.9rem)] tracking-[-0.03em] short:text-[3.4rem]">
             {site.name}
           </h1>
-          <p className="wake mt-2 text-ash sm:text-lg short:mt-1 short:text-base" style={{ '--i': 1 }}>
+          <p className="wake mt-3 text-ash sm:text-lg lg:mt-5 short:mt-3 short:text-base" style={{ '--i': 1 }}>
             {site.title}
           </p>
         </header>

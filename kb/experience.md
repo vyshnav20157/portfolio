@@ -18,7 +18,7 @@ I won first place in the senior open category of the Qatar National Scratch Codi
 
 ## AI engineer at a data resilience startup
 
-From January to July 2025 I worked remotely as an AI engineer at an early-stage data resilience startup. I built a LangGraph incident-response workflow with nine nodes and seven MCP tool servers, which found the right root cause in 96.6% of 88 simulated backup incidents. I trained Isolation Forest and LightGBM detectors for anomalies and ransomware, reaching 98.4% anomaly recall on simulated telemetry. I also built a RAG rulebook over NIST, NCSC and MITRE ATT&CK guidance, and guardrails that need a human's approval before anything changes.
+From January to July 2025 I was an AI engineer at an early-stage data resilience startup. The role was based in India and I worked remotely. I built a prototype that spots failed backups and ransomware early, works out what happened and plans the fix. Isolation Forest and LightGBM detectors watch simulated backup data, catching 98.4% of anomalies, and ransomware after a median of 26 encrypted files. A LangGraph workflow with nine nodes and seven MCP tool servers then investigates, using a RAG rulebook of NIST, NCSC and MITRE ATT&CK guidance. Its rule-based fallbacks named the right root cause in 96.6% of 88 simulated scenarios. It hasn't been measured with a language model running yet. A person has to approve before anything changes, and none of 121 red-team cases got an unauthorised change through.
 
 ## Research assistant at the Surrey NLP Lab
 

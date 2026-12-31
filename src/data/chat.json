@@ -11,7 +11,7 @@
     },
     {
       "q": "What's your work experience?",
-      "a": "I'm a research assistant in the Surrey NLP Lab, where I'm turning my MSc thesis into a paper for peer review. Before my MSc I was an AI engineer at an early-stage data resilience startup from January to July 2025. I built LLM agents that investigate failed backups, and detectors that catch ransomware early. In 2023 I was a web developer at CoSy Labs, IIIT Delhi.",
+      "a": "I'm a research assistant in the Surrey NLP Lab, where I'm turning my MSc thesis into a paper for peer review. Before my MSc I was an AI engineer at an early-stage data resilience startup from January to July 2025. The role was based in India and I worked remotely. I built a prototype that investigates failed backups and catches ransomware early. In 2023 I was a web developer at CoSy Labs, IIIT Delhi.",
       "next": [
         "What did you do at the data resilience startup?",
         "What was your MSc thesis about?",
@@ -56,7 +56,7 @@
     },
     {
       "q": "What do you do for fun?",
-      "a": "I'm not someone who can sit still for long. This helps me stay engaged and focused with a lot of other hobbies like tinkering with electronics, building robots, and playing video games. I also enjoy puzzles and drawing and finding ways to express my creativity.",
+      "a": "I'm not someone who can sit still for long. This helps me stay engaged and focused with a lot of other hobbies like tinkering with electronics, building robots, and playing video games. I also enjoy puzzles and drawing and finding ways to express my creativity. I like reading too, and I'm interested in neurology and human psychology.",
       "next": [
         "Where did you grow up?",
         "Have you won any competitions?",

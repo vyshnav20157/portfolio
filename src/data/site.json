@@ -25,11 +25,11 @@
     {
       "id": "ai-engineer",
       "role": "AI Engineer",
-      "place": "Early-stage data resilience startup, remote",
+      "place": "Early-stage data resilience startup, India (remote)",
       "years": "Jan to Jul 2025",
-      "result": "96.6% root-cause accuracy on 88 simulated backup incidents",
+      "result": "96.6% root-cause accuracy on 88 simulated scenarios",
       "points": [
-        "Built a 9-node LangGraph incident-response workflow with 7 MCP tool servers. It reached 96.6% root-cause accuracy on 88 simulated backup incidents.",
+        "Built a 9-node LangGraph incident-response workflow with 7 MCP tool servers. Its rule-based fallbacks reached 96.6% root-cause accuracy on 88 simulated backup scenarios.",
         "Trained Isolation Forest and LightGBM detectors with 98.4% anomaly recall at 0.30 false alerts per tenant-day, on simulated telemetry.",
         "Built a hybrid RAG rulebook over NIST, NCSC and MITRE ATT&CK guidance (0.99 recall@5 on 120 questions), and human-approval guardrails that let through 0 unauthorised writes in 121 red-team cases."
       ]
