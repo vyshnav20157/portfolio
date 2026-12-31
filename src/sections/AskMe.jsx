@@ -1,27 +1,31 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import site from '../data/site.json'
 import chat from '../data/chat.json'
-import kb from '../data/kb.json'
+import replies from '../data/replies.json'
 import { asset, filled } from '../lib/content'
-import { buildIndex, search } from '../lib/retrieve'
+import { CLOSE, SURE, createMatcher } from '../lib/replies'
 import { looksLikeJob, matchJob } from '../lib/match'
 import Host from '../components/Host'
 import { SendIcon } from '../components/Icons'
 
-const suggested = chat.suggested.filter((s) => filled(s.a))
 const normalise = (s) => s.toLowerCase().replace(/[^a-z0-9 ]/g, '').trim()
-const MIN_SCORE = 1.2
+const usable = replies.filter((r) => filled(r.a))
+const byId = new Map(usable.map((r) => [r.id, r]))
+const questions = (ids) => ids.map((id) => byId.get(id)?.q).filter(Boolean)
+const suggested = usable.filter((r) => r.suggested).map((r) => r.q)
+const match = createMatcher(usable)
 const THINK = 650
 
-const fallback = `I haven't told my bot about that yet. You can ask me directly at ${site.email}.`
+const fallback = `I don't have an answer for that yet. You can ask me directly at ${site.email}.`
 
-function answer(index, question) {
-  const canned = suggested.find((s) => normalise(s.q) === normalise(question))
-  if (canned) return { text: canned.a, next: canned.next }
+function answer(question) {
+  const found = match(question)
+  if (found[0]?.score >= SURE) return { text: found[0].reply.a, next: questions(found[0].reply.next) }
 
-  const [top] = search(index, question, 1)
-  if (!top || top.score < MIN_SCORE) return { text: fallback, next: chat.unknown, lost: true }
-  return { text: top.chunk.text, source: top.chunk.title, next: chat.next[top.chunk.id] }
+  // Not sure enough to answer, so offer the nearest questions instead of guessing.
+  const close = found.filter((f) => f.score >= CLOSE && f.reply.chip !== false).slice(0, 3)
+  if (close.length) return { text: "I'm not sure I got that. Did you mean one of these?", next: close.map((f) => f.reply.q), lost: true, choices: true }
+  return { text: fallback, next: questions(chat.unknown), lost: true }
 }
 
 function readJob(text) {
@@ -30,7 +34,7 @@ function readJob(text) {
   }
   const match = matchJob(text)
   if (!match.skills.length) {
-    return { text: `I couldn't find anything in my notes that matches this one. You can always ask me at ${site.email}.`, next: chat.unknown, lost: true }
+    return { text: `I couldn't find anything in my notes that matches this one. You can always ask me at ${site.email}.`, next: questions(chat.unknown), lost: true }
   }
   return { match, next: ['What are you looking for next?', 'How can I contact you?'] }
 }
@@ -78,7 +82,7 @@ function Match({ match, onProject }) {
   )
 }
 
-function Bubble({ role, text, source, match, onProject }) {
+function Bubble({ role, text, match, onProject }) {
   const mine = role === 'user'
   return (
     <li className={`flex animate-[rise_350ms_var(--ease-out-soft)] ${mine ? 'justify-end' : 'justify-start'}`}>
@@ -88,7 +92,6 @@ function Bubble({ role, text, source, match, onProject }) {
         }`}
       >
         {match ? <Match match={match} onProject={onProject} /> : mine && text.length > 260 ? `${text.slice(0, 240).trim()}…` : text}
-        {source && <span className="mt-1.5 block text-xs text-ash">From my notes on: {source}</span>}
       </div>
     </li>
   )
@@ -100,7 +103,6 @@ const field =
   'min-w-0 flex-1 border border-rust bg-night px-4 py-2.5 text-base text-bone placeholder:text-ash focus:border-ember focus:outline-none'
 
 function Chat({ question, setPose, onProject }) {
-  const index = useMemo(() => buildIndex(kb.chunks), [])
   const [messages, setMessages] = useState([
     { role: 'bot', text: "Hi, I'm Vyshnav's bot. Ask me about my projects, studies or what I'm looking for next." },
   ])
@@ -125,7 +127,7 @@ function Chat({ question, setPose, onProject }) {
       const text = q.trim()
       if (!text) return
       const isJob = job || text.split(/\s+/).length > 45
-      const reply = isJob ? readJob(text) : answer(index, text)
+      const reply = isJob ? readJob(text) : answer(text)
       timers.current.forEach(clearTimeout)
       setInput('')
       setPasting(Boolean(reply.lost))
@@ -144,7 +146,7 @@ function Chat({ question, setPose, onProject }) {
         setTimeout(() => setPose('idle'), THINK * 2 + 3200),
       ]
     },
-    [index, setPose],
+    [setPose],
   )
 
   // A thought picked on the brain can be carried down here as a question.
@@ -158,7 +160,7 @@ function Chat({ question, setPose, onProject }) {
   const asked = new Set(messages.filter((m) => m.role === 'user').map((m) => normalise(m.text)))
   const latest = messages.at(-1)
   const next = asked.size
-    ? [...(latest.next ?? []), ...suggested.map((s) => s.q)].filter((q, i, all) => !asked.has(normalise(q)) && all.indexOf(q) === i).slice(0, 2)
+    ? [...(latest.next ?? []), ...suggested].filter((q, i, all) => !asked.has(normalise(q)) && all.indexOf(q) === i).slice(0, latest.choices ? 3 : 2)
     : []
 
   return (
@@ -246,8 +248,8 @@ function Chat({ question, setPose, onProject }) {
             {!asked.size && (
               <div className="mb-3 flex gap-2 overflow-x-auto pb-1 [scrollbar-color:var(--color-rust)_transparent] [scrollbar-width:thin]">
                 {suggested.map((s) => (
-                  <button key={s.q} onClick={() => ask(s.q)} className={chip}>
-                    {s.q}
+                  <button key={s} onClick={() => ask(s)} className={chip}>
+                    {s}
                   </button>
                 ))}
               </div>
