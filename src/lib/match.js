@@ -2,8 +2,10 @@ import table from '../data/match.json'
 import projects from '../data/projects.json'
 import site from '../data/site.json'
 
+// The bot gives only the role and dates for the startup job.
+const datesOnly = ['ai-engineer']
 const work = [
-  ...site.experience.map((j) => ({ id: j.id, title: `${j.role}, ${j.place}`, result: j.result, job: true })),
+  ...site.experience.map((j) => ({ id: j.id, title: `${j.role}, ${j.place}`, result: datesOnly.includes(j.id) ? j.years : j.result, job: true })),
   ...projects,
 ]
 

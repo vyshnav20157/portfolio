@@ -18,7 +18,7 @@ I won first place in the senior open category of the Qatar National Scratch Codi
 
 ## AI engineer at a data resilience startup
 
-From January to July 2025 I was an AI engineer at an early-stage data resilience startup. The role was based in India and I worked remotely. I built a LangGraph incident-response workflow with nine nodes and seven MCP tool servers, whose rule-based fallbacks named the right root cause in 96.6% of 88 simulated backup scenarios. I trained Isolation Forest and LightGBM detectors for anomalies and ransomware, reaching 98.4% anomaly recall on simulated telemetry. I also built a RAG rulebook over NIST, NCSC and MITRE ATT&CK guidance, and guardrails that need a person's approval before anything changes.
+From January to July 2025 I was an AI engineer at an early-stage data resilience startup. The role was based in India and I worked remotely.
 
 ## Research assistant at the Surrey NLP Lab
 
