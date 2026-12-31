@@ -4,5 +4,5 @@
     "thesis",
     "contact"
   ],
-  "exampleJob": "Machine Learning Engineer, London. You will train and evaluate deep learning models in Python and PyTorch, fine-tune LLMs with Hugging Face, and build computer vision pipelines. You will ship models behind APIs with Docker, run careful experiments, and work closely with a cross-functional team. Experience with RAG, SQL and Git is a plus."
+  "exampleJob": "Machine Learning Engineer. You will train and evaluate deep learning models in Python and PyTorch, fine-tune LLMs with Hugging Face, and build computer vision pipelines. You will ship models behind APIs with Docker, run careful experiments, and work closely with a cross-functional team. Experience with RAG, SQL and Git is a plus."
 }
