@@ -131,26 +131,6 @@
       ]
     },
     {
-      "id": "data-resilience",
-      "category": "projects",
-      "lobe": "Frontal",
-      "why": "for making decisions",
-      "title": "Data resilience startup",
-      "body": "A system that spots failed backups and ransomware early, works out what happened and plans the fix. A person approves before anything changes.",
-      "ask": "What did you do at the data resilience startup?",
-      "at": [
-        48,
-        20,
-        34
-      ],
-      "links": [
-        "agents",
-        "data-stats",
-        "evidence",
-        "python"
-      ]
-    },
-    {
       "id": "aiware-paper",
       "category": "projects",
       "lobe": "Frontal",
