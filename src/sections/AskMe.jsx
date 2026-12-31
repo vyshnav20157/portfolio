@@ -28,6 +28,28 @@ function answer(question) {
   return { text: fallback, next: questions(chat.unknown), lost: true }
 }
 
+// Asks the AI, and falls back to the written replies if it can't answer.
+async function askAI(question, messages) {
+  const written = answer(question)
+  const history = messages
+    .slice(1)
+    .filter((m) => m.text && !m.match)
+    .slice(-4)
+    .map((m) => ({ role: m.role === 'user' ? 'user' : 'assistant', content: m.text }))
+  try {
+    const res = await fetch('/api/chat', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ question: question.slice(0, 500), history }),
+      signal: AbortSignal.timeout(15000),
+    })
+    if (!res.ok) throw new Error(res.status)
+    return { text: (await res.json()).answer, next: written.choices ? [] : written.next }
+  } catch {
+    return { ...written, text: `The AI is busy right now, so here's my written answer.\n\n${written.text}` }
+  }
+}
+
 function readJob(text) {
   if (!looksLikeJob(text)) {
     return { text: 'That looks a bit short for a job description. Paste the whole advert and I can match it properly.', lost: true }
@@ -110,10 +132,23 @@ function Chat({ question, setPose, onProject }) {
   const [hiring, setHiring] = useState(false)
   const [input, setInput] = useState('')
   const [pasting, setPasting] = useState(true)
+  const [ai, setAi] = useState(false)
+  const latestRun = useRef(0)
+  const log = useRef(messages)
+  log.current = messages
+  // Read through a ref so switching it never asks the last question again.
+  const aiOn = useRef(ai)
+  aiOn.current = ai
   const logRef = useRef(null)
   const timers = useRef([])
 
-  useEffect(() => () => timers.current.forEach(clearTimeout), [])
+  useEffect(
+    () => () => {
+      timers.current.forEach(clearTimeout)
+      latestRun.current = -1
+    },
+    [],
+  )
   useEffect(() => {
     // A long match should be read from its top, not its end.
     const log = logRef.current
@@ -127,24 +162,35 @@ function Chat({ question, setPose, onProject }) {
       const text = q.trim()
       if (!text) return
       const isJob = job || text.split(/\s+/).length > 45
-      const reply = isJob ? readJob(text) : answer(text)
+      const run = ++latestRun.current
       timers.current.forEach(clearTimeout)
       setInput('')
-      setPasting(Boolean(reply.lost))
       setThinking(true)
       setPose(isJob ? 'read' : 'think')
+
+      const show = (reply) => {
+        if (run !== latestRun.current) return
+        setThinking(false)
+        setMessages((m) => m.map((x) => ({ ...x, pending: false })))
+        setPose(reply.lost ? 'shrug' : 'give')
+        timers.current = [setTimeout(() => setPose('idle'), THINK + 3200)]
+      }
+
+      if (aiOn.current && !isJob) {
+        const before = log.current
+        setMessages((m) => [...m, { role: 'user', text }])
+        askAI(text, before).then((reply) => {
+          if (run !== latestRun.current) return
+          setMessages((m) => [...m, { role: 'bot', ...reply }])
+          show(reply)
+        })
+        return
+      }
+
+      const reply = isJob ? readJob(text) : answer(text)
+      setPasting(Boolean(reply.lost))
       setMessages((m) => [...m, { role: 'user', text }, { role: 'bot', pending: true, ...reply }])
-      timers.current = [
-        setTimeout(
-          () => {
-            setThinking(false)
-            setMessages((m) => m.map((x) => ({ ...x, pending: false })))
-            setPose(reply.lost ? 'shrug' : 'give')
-          },
-          isJob ? THINK * 2 : THINK,
-        ),
-        setTimeout(() => setPose('idle'), THINK * 2 + 3200),
-      ]
+      timers.current = [setTimeout(() => show(reply), isJob ? THINK * 2 : THINK)]
     },
     [setPose],
   )
@@ -278,8 +324,18 @@ function Chat({ question, setPose, onProject }) {
             </form>
           </>
         )}
+        {__AI__ && !hiring && (
+          <label className="mt-2.5 flex w-fit cursor-pointer items-center gap-2 text-sm">
+            <input type="checkbox" checked={ai} onChange={(e) => setAi(e.target.checked)} className="h-4 w-4 accent-ember" />
+            Let an AI answer
+          </label>
+        )}
         <p className="mt-2 text-xs text-ash">
-          {hiring ? 'The advert stays in your browser.' : 'Runs in your browser. Can be wrong, the CV is the source of truth.'}
+          {hiring
+            ? 'The advert stays in your browser.'
+            : ai
+              ? 'Your messages go to Groq, an AI service in the US. It can get things wrong, the CV is the source of truth.'
+              : 'Runs in your browser. Can be wrong, the CV is the source of truth.'}
         </p>
       </div>
     </div>
