@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import { POST, buildMessages } from '../api/chat.js'
 
 let sent
-let reply = () => Response.json({ choices: [{ message: { content: ' Hi there ' } }] })
+let reply = () => Response.json({ choices: [{ message: { content: ' Hi — state‑of‑the‑art ' } }] })
 globalThis.fetch = async (url, init) => ((sent = { url, body: JSON.parse(init.body) }), reply())
 console.error = () => {}
 const ask = (body, { ip = '1', origin = 'https://site.test' } = {}) =>
@@ -11,7 +11,7 @@ const ask = (body, { ip = '1', origin = 'https://site.test' } = {}) =>
 
 assert.equal((await ask({ question: 'hi' })).status, 503, 'off without a key')
 process.env.GROQ_API_KEY = 'test'
-assert.deepEqual(await (await ask({ question: 'hi' })).json(), { answer: 'Hi there' })
+assert.deepEqual(await (await ask({ question: 'hi' })).json(), { answer: 'Hi, state-of-the-art' })
 assert.equal((await ask({ question: 'hi' }, { origin: 'https://other.test' })).status, 403)
 assert.equal((await ask({ question: 'hi' }, { origin: null })).status, 403)
 assert.equal((await ask({ question: 'x'.repeat(501) })).status, 400)
