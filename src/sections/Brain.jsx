@@ -74,7 +74,7 @@ const colored = (ids = [], nodes) =>
     .filter(Boolean)
     .map((n) => ({ ...n, color: byCategory[n.category].color }))
 
-export default function Brain({ nodes, stage, listeners, opened, onAsk }) {
+export default function Brain({ canvasRef, nodes, stage, listeners, opened, onAsk }) {
   const [mode, setMode] = useState('brain')
   const [group, setGroup] = useState(null)
   const [picked, setPicked] = useState(null)
@@ -102,14 +102,14 @@ export default function Brain({ nodes, stage, listeners, opened, onAsk }) {
       // The card covers a corner of the brain, or its lower edge on phones.
       const wide = corner.current.offsetParent
       const { left, top } = (wide ? corner : options).current.getBoundingClientRect()
-      const avoid = { left: wide ? left : -Infinity, top }
+      const avoid = { left: wide ? left : -Infinity, top: top - layer.current.getBoundingClientRect().top }
       stage.focus({ id: node.id, color: c.color, links: linked.map(({ id, color }) => ({ id, color })), from: origin, avoid })
     }
     else if (c?.lobe) stage.focus({ lobe: c.lobe, color: c.color, ids: nodes.filter((n) => n.category === c.id).map((n) => n.id) })
     else stage.focus({ tour: Boolean(c) || mode === 'projects' })
   }, [stage, mode, group, node, linked, origin, nodes])
 
-  // Scrolling on fades the brain, its nodes and the text where they are.
+  // Scrolling on fades the brain, its nodes and the text together as they move up.
   useEffect(() => {
     const el = root.current
     const update = () => {
@@ -117,7 +117,7 @@ export default function Brain({ nodes, stage, listeners, opened, onAsk }) {
       const past = window.scrollY - Math.max(0, el.offsetHeight - h)
       const away = Math.min(1, Math.max(0, past / (h * 0.6)))
       el.style.setProperty('--away', away.toFixed(3))
-      stage?.setFade(away)
+      stage?.setFade(Math.min(1, away * 1.3))
     }
     update()
     window.addEventListener('scroll', update, { passive: true })
@@ -155,7 +155,7 @@ export default function Brain({ nodes, stage, listeners, opened, onAsk }) {
       if (layer.current) layer.current.style.visibility = f.hubs.length ? 'visible' : 'hidden'
       const labels = []
       // On phones the options can cover the lower edge of the brain.
-      const panel = window.innerWidth < 1024 ? options.current.getBoundingClientRect().top - 8 : Infinity
+      const panel = window.innerWidth < 1024 ? options.current.getBoundingClientRect().top - layer.current.getBoundingClientRect().top - 8 : Infinity
       for (const h of f.hubs) {
         const el = hubs.current[h.id]
         if (!el) continue
@@ -234,32 +234,38 @@ export default function Brain({ nodes, stage, listeners, opened, onAsk }) {
     <section
       ref={root}
       id="top"
-      className="relative flex min-h-svh flex-col overflow-hidden"
+      className="relative flex min-h-svh flex-col overflow-clip"
       aria-labelledby="name"
       onKeyDown={(e) => e.key === 'Escape' && clear()}
     >
       <div className="absolute inset-0 cursor-grab touch-pan-y select-none active:cursor-grabbing" {...drag} />
-      <div ref={layer} className="after pointer-events-none fixed inset-x-0 top-0 h-lvh" aria-hidden="true">
-        {shown.map((n) => {
-          const isLinked = linked.some((l) => l.id === n.id) || origin?.id === n.id
-          return (
-            <button
-              key={n.id}
-              ref={(el) => {
-                hubs.current[n.id] = el
-              }}
-              tabIndex={-1}
-              className="hub"
-              data-on={picked === n.id}
-              data-near={picked === n.id || isLinked || (linked.length || origin ? false : mode === 'projects' || group === n.category)}
-              data-dim={linked.length > 0 || origin ? picked !== n.id && !isLinked : group !== null && group !== n.category}
-              style={{ '--c': byCategory[n.category].color }}
-              onClick={() => pick(n)}
-            >
-              <span>{n.title}</span>
-            </button>
-          )
-        })}
+      {/* The brain holds still while the section is taller than the screen, then scrolls away with the text. */}
+      <div className="pointer-events-none absolute inset-0" aria-hidden="true">
+        <div className="sticky top-0 h-lvh">
+          <canvas ref={canvasRef} className="absolute inset-0 h-full w-full" />
+          <div ref={layer} className="after absolute inset-0">
+            {shown.map((n) => {
+              const isLinked = linked.some((l) => l.id === n.id) || origin?.id === n.id
+              return (
+                <button
+                  key={n.id}
+                  ref={(el) => {
+                    hubs.current[n.id] = el
+                  }}
+                  tabIndex={-1}
+                  className="hub"
+                  data-on={picked === n.id}
+                  data-near={picked === n.id || isLinked || (linked.length || origin ? false : mode === 'projects' || group === n.category)}
+                  data-dim={linked.length > 0 || origin ? picked !== n.id && !isLinked : group !== null && group !== n.category}
+                  style={{ '--c': byCategory[n.category].color }}
+                  onClick={() => pick(n)}
+                >
+                  <span>{n.title}</span>
+                </button>
+              )
+            })}
+          </div>
+        </div>
       </div>
 
       <div style={{ opacity: 'calc(1 - var(--away, 0) * 1.3)' }} className="pointer-events-none relative mx-auto flex w-full max-w-7xl flex-1 flex-col justify-between px-5 pb-[4.75rem] pt-20 sm:px-8 md:pb-8 lg:justify-center lg:pt-16 short:pb-4 short:pt-14">
