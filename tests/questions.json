@@ -140,6 +140,7 @@
     ["which city do you live in", "location"],
     ["what was it like growing up in qatar", "grew-up"],
     ["when did you finish your degree", ["study"]],
+    ["what mark did you get for your thesis", ["grades"]],
     ["what did you score in your masters", ["grades", "modules"]],
     ["what dataset did you use in your thesis", "thesis"],
     ["are you still doing research", "research"],
