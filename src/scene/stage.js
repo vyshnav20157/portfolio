@@ -175,7 +175,7 @@ export function createStage(canvas, data, { reduced = false, hubs = [], onFrame 
     }
     return { id: h.id, index, lobe: lobes[index], point: best, dir: best.clone().sub(new Vector3(0, -0.1, 0)).normalize() }
   })
-  const REST = { yaw: 1.05, pitch: 0.16 }
+  const REST = { yaw: 1.8, pitch: 0.16 }
   // Starts side on, exactly where the splash drew it.
   const view = { yaw: reduced ? REST.yaw : Math.PI / 2, pitch: reduced ? REST.pitch : 0, spin: 0, cruise: -0.09, aim: null, dragging: false, touched: false }
   const now = { fade: 0, settle: reduced ? 1 : 0, lift: 0 }

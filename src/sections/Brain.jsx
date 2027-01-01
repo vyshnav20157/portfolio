@@ -5,7 +5,7 @@ import ShowMe from '../components/ShowMe'
 import ThoughtCard from '../components/ThoughtCard'
 
 const byCategory = Object.fromEntries(brain.categories.map((c) => [c.id, c]))
-const modeOf = (n) => (n.category === 'projects' ? 'projects' : 'brain')
+const modeOf = (n) => (n.category === 'projects' || n.category === 'skills' ? 'projects' : 'brain')
 const MODES = [
   { id: 'projects', label: 'Projects', hint: 'Click a project to see what it draws on.' },
   { id: 'brain', label: 'Pick my brain', hint: 'Drag to turn it. Click a glowing node to look inside.' },
@@ -37,34 +37,24 @@ function useDrag(stage) {
   }
 }
 
-// Nodes of one group. Skills are split into languages, tools and so on.
+// The nodes of one category.
 function NodeList({ nodes, picked, onPick, className = '' }) {
-  const groups = [...new Set(nodes.map((n) => n.group))]
   return (
-    <div className={className}>
-      {groups.map((g) => (
-        <div key={g ?? 'all'} className={g ? 'grid grid-cols-[4.6rem_1fr] gap-x-3 lg:grid-cols-[5.2rem_1fr] short:grid-cols-[4.4rem_1fr] short:py-0' : ''}>
-          {g && <p className="py-1 text-sm text-ash/70 lg:py-0.5 short:py-0 short:text-[13px]">{g}</p>}
-          <ul className="flex flex-wrap gap-x-4 short:gap-x-3">
-            {nodes
-              .filter((n) => n.group === g)
-              .map((n) => (
-                <li key={n.id}>
-                  <button
-                    onClick={() => onPick(n)}
-                    aria-pressed={picked === n.id}
-                    className={`py-1 text-left text-[15px] underline-offset-4 hover:text-bone hover:underline lg:py-px lg:text-sm short:block short:py-0 short:text-[13px] short:leading-[1.45] ${
-                      picked === n.id ? 'text-bone underline' : 'text-ash'
-                    }`}
-                  >
-                    {n.title}
-                  </button>
-                </li>
-              ))}
-          </ul>
-        </div>
+    <ul className={`flex flex-wrap gap-x-4 short:gap-x-3 ${className}`}>
+      {nodes.map((n) => (
+        <li key={n.id}>
+          <button
+            onClick={() => onPick(n)}
+            aria-pressed={picked === n.id}
+            className={`py-1 text-left text-[15px] underline-offset-4 hover:text-bone hover:underline lg:py-px lg:text-sm short:block short:py-0 short:text-[13px] short:leading-[1.45] ${
+              picked === n.id ? 'text-bone underline' : 'text-ash'
+            }`}
+          >
+            {n.title}
+          </button>
+        </li>
       ))}
-    </div>
+    </ul>
   )
 }
 
@@ -73,6 +63,8 @@ const colored = (ids = [], nodes) =>
     .map((id) => nodes.find((n) => n.id === id))
     .filter(Boolean)
     .map((n) => ({ ...n, color: byCategory[n.category].color }))
+
+const unique = (list) => [...new Map(list.map((n) => [n.id, n])).values()]
 
 export default function Brain({ canvasRef, nodes, stage, listeners, opened, onAsk }) {
   const [mode, setMode] = useState('brain')
@@ -92,8 +84,8 @@ export default function Brain({ canvasRef, nodes, stage, listeners, opened, onAs
   const linked = useMemo(() => colored(node?.links, nodes), [node, nodes])
   const leads = useMemo(() => colored(node?.leads, nodes), [node, nodes])
   const [origin] = useMemo(() => colored(cameFrom ? [cameFrom] : [], nodes), [cameFrom, nodes])
-  const shown = useMemo(() => [...nodes.filter((n) => modeOf(n) === mode), ...linked], [nodes, mode, linked])
-  const categories = brain.categories.filter((c) => c.id !== 'projects' && nodes.some((n) => n.category === c.id))
+  const shown = useMemo(() => unique([...nodes.filter((n) => n.category !== 'skills' && modeOf(n) === mode), ...(node ? [node] : []), ...linked]), [nodes, mode, node, linked])
+  const categories = brain.categories.filter((c) => c.id !== 'projects' && c.id !== 'skills' && nodes.some((n) => n.category === c.id))
 
   useEffect(() => {
     if (!stage) return
@@ -342,7 +334,7 @@ export default function Brain({ canvasRef, nodes, stage, listeners, opened, onAs
                           nodes={inGroup}
                           picked={picked}
                           onPick={(n) => pick(n)}
-                          className="hidden animate-[fade-in_400ms_ease-out] pb-2.5 pl-5 lg:block short:pb-1"
+                          className="hidden animate-[fade-in_400ms_ease-out] pb-2.5 pl-5 lg:flex short:pb-1"
                         />
                       )}
                     </li>

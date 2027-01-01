@@ -4,14 +4,22 @@ import { SpeedInsights } from '@vercel/speed-insights/react'
 import Nav from './components/Nav'
 import Footer from './components/Footer'
 import Brain from './sections/Brain'
+import Skills from './sections/Skills'
 import Journey from './sections/Journey'
 import AskMe from './sections/AskMe'
 import brain from './data/brain-nodes.json'
+import skills from './data/skills.json'
 import { filled, useReducedMotion } from './lib/content'
 import { createSplash } from './lib/splash'
 import { loadScene } from './scene/load'
 
-const nodes = brain.nodes.filter((n) => filled(n.title) && filled(n.body))
+// Skills a project draws on have a place on the brain too.
+const drawnOn = skills.flatMap((g) =>
+  g.skills
+    .filter((s) => s.at)
+    .map((s) => ({ ...s, category: 'skills', group: g.header, body: [s.items?.join(', '), s.note].filter(Boolean).join('. '), links: s.used })),
+)
+const nodes = [...brain.nodes.filter((n) => filled(n.title) && filled(n.body)), ...drawnOn]
 const splash = createSplash()
 
 export default function App() {
@@ -49,6 +57,11 @@ export default function App() {
     }
   }, [reduced])
 
+  const openProject = (id) => {
+    setOpened({ mode: 'projects', id })
+    window.scrollTo(0, 0)
+  }
+
   return (
     <>
       <a
@@ -60,13 +73,8 @@ export default function App() {
       <Nav />
       <main className="relative overflow-x-clip">
         <Brain canvasRef={canvasRef} nodes={nodes} stage={stage} listeners={listeners} opened={opened} onAsk={(q) => setQuestion({ q })} />
-        <AskMe
-          question={question}
-          onProject={(id) => {
-            setOpened({ mode: 'projects', id })
-            window.scrollTo(0, 0)
-          }}
-        />
+        <Skills onProject={openProject} />
+        <AskMe question={question} onProject={openProject} />
         <Journey reduced={reduced} />
       </main>
       <Footer />

@@ -1,0 +1,185 @@
+[
+  {
+    "header": "Languages",
+    "skills": [
+      {
+        "id": "python",
+        "title": "Python",
+        "note": "My main language, for everything from training runs to scripts that save me a chore.",
+        "used": ["trace-thesis", "vehicle-reid", "nlp-hub", "knifehunter", "retinal-grading"],
+        "at": [-6, 0, 74],
+        "ask": "What are your skills?"
+      },
+      {
+        "id": "sql",
+        "title": "SQL",
+        "note": "MySQL, which sits behind FitMatch, my fitness-meets-dating web app."
+      },
+      {
+        "id": "java",
+        "title": "Java",
+        "note": "I built FoodTrack for Android with it, and a replica of the game Will Hero with JavaFX."
+      },
+      {
+        "id": "web",
+        "title": "HTML and CSS",
+        "note": "HTML is where I started coding, in 8th grade. I've since used both on a professor's lab website and on FitMatch."
+      }
+    ]
+  },
+  {
+    "header": "Libraries",
+    "skills": [
+      {
+        "id": "training",
+        "title": "Training models",
+        "items": ["PyTorch", "TorchVision", "timm", "TensorFlow"],
+        "note": "PyTorch is what I build and train models in. I'm familiar with TensorFlow too.",
+        "used": ["trace-thesis", "vehicle-reid", "knifehunter", "retinal-grading"],
+        "at": [-8, -72, 52],
+        "ask": "What are your skills?"
+      },
+      {
+        "id": "pretrained",
+        "title": "Adapting pretrained models",
+        "items": ["Hugging Face Transformers", "PEFT", "OpenCLIP"],
+        "note": "For taking a model that has already learnt a lot and fine-tuning it for a new task.",
+        "used": ["trace-thesis", "nlp-hub"],
+        "at": [-56, -44, 30],
+        "ask": "Tell me about NLP Hub"
+      },
+      {
+        "id": "llm-apps",
+        "title": "Building LLM apps",
+        "items": ["LangGraph", "LiteLLM", "Ollama"],
+        "note": "For connecting language models into a workflow, and for running them."
+      },
+      {
+        "id": "data",
+        "title": "Preparing data",
+        "items": ["NumPy", "pandas", "Matplotlib"],
+        "note": "For cleaning data and seeing what's in it before any training starts.",
+        "used": ["nlp-hub", "retinal-grading"]
+      },
+      {
+        "id": "classical",
+        "title": "Classical ML and statistics",
+        "items": ["scikit-learn", "LightGBM", "statsmodels"],
+        "note": "For strong baselines, and for checking that a result is real.",
+        "used": ["nlp-hub", "retinal-grading"],
+        "at": [34, -68, 46],
+        "ask": "What are your skills?"
+      },
+      {
+        "id": "apis",
+        "title": "Building APIs",
+        "items": ["FastAPI", "Flask"],
+        "note": "So other software can use a model I've trained.",
+        "used": ["nlp-hub"],
+        "at": [-30, -20, 64],
+        "ask": "Can you put models into production?"
+      }
+    ]
+  },
+  {
+    "header": "AI and ML",
+    "skills": [
+      {
+        "id": "vision",
+        "title": "Computer vision",
+        "items": ["CNNs", "Vision transformers", "Transfer learning", "Metric learning", "Image retrieval"],
+        "note": "From EfficientNet, ResNet and ConvNeXt to DeiT and Swin.",
+        "used": ["vehicle-reid", "knifehunter", "retinal-grading"],
+        "at": [6, -94, 32],
+        "ask": "What's your strongest computer vision project?"
+      },
+      {
+        "id": "nlp",
+        "title": "Natural language processing",
+        "items": ["Fine-tuning transformers", "LoRA", "Sentiment analysis", "Sarcasm detection", "Prompt engineering"],
+        "note": "With BERT-style models like RoBERTa, and small LLMs like TinyLlama.",
+        "used": ["nlp-hub", "trace-thesis"],
+        "at": [-60, -50, 2],
+        "ask": "Tell me about NLP Hub"
+      },
+      {
+        "id": "multimodal",
+        "title": "Images and text together",
+        "items": ["Vision-language models", "Image captioning", "Multimodal classification"],
+        "note": "I've worked with InternVL2.5 and Qwen2.5-VL, models that take in pictures and words at once.",
+        "used": ["trace-thesis"],
+        "at": [50, -30, 50],
+        "ask": "What was your MSc thesis about?"
+      },
+      {
+        "id": "agents",
+        "title": "LLM agents",
+        "items": ["Agent workflows", "MCP tools", "Guardrails"],
+        "note": "Language models that use tools to work through a problem, and ask a person before changing anything."
+      },
+      {
+        "id": "rag",
+        "title": "Retrieval-augmented generation (RAG)",
+        "items": ["Document retrieval", "Hybrid search"],
+        "note": "So a language model answers from real documents instead of guessing."
+      },
+      {
+        "id": "evaluation",
+        "title": "Testing models properly",
+        "items": ["Ablation studies", "Significance testing", "Calibration", "Threshold tuning"],
+        "note": "For finding out what made the difference, and whether it would hold up again.",
+        "used": ["trace-thesis", "vehicle-reid", "knifehunter", "retinal-grading"],
+        "at": [58, -58, 22],
+        "ask": "What did you learn from your thesis?"
+      }
+    ]
+  },
+  {
+    "header": "Tools",
+    "skills": [
+      {
+        "id": "version-control",
+        "title": "Version control",
+        "items": ["Git", "GitHub"],
+        "note": "For keeping every change I make, and sharing the code."
+      },
+      {
+        "id": "experiments",
+        "title": "Running experiments",
+        "items": ["Linux GPU servers", "conda", "MLflow"],
+        "note": "Where the training runs, and how I keep track of it."
+      },
+      {
+        "id": "deployment",
+        "title": "Deployment",
+        "items": ["Docker"],
+        "note": "NLP Hub runs as a Dockerised dashboard.",
+        "used": ["nlp-hub"],
+        "at": [-44, 6, 48],
+        "ask": "Can you put models into production?"
+      },
+      {
+        "id": "databases",
+        "title": "Databases",
+        "items": ["MySQL", "PostgreSQL"],
+        "note": "MySQL sits behind FitMatch. I've used PostgreSQL with FastAPI."
+      },
+      {
+        "id": "editors",
+        "title": "Code editors",
+        "items": ["VS Code", "Jupyter", "Android Studio"],
+        "note": "Jupyter for notebooks, and Android Studio for building apps like FoodTrack."
+      },
+      {
+        "id": "assistants",
+        "title": "AI coding assistants",
+        "items": ["Claude Code", "Codex"]
+      },
+      {
+        "id": "design",
+        "title": "Design",
+        "items": ["Figma"]
+      }
+    ]
+  }
+]

@@ -18,6 +18,11 @@
       "color": "#FF5147"
     },
     {
+      "id": "soft",
+      "label": "Soft skills",
+      "color": "#FF8DB4"
+    },
+    {
       "id": "hobbies",
       "label": "Hobbies and interests",
       "lobe": "Cerebellum",
@@ -34,18 +39,8 @@
       "title": "MSc thesis",
       "body": "Can a model built for hateful memes also read sarcasm, misogyny and humour? It takes pictures and words together to find out.",
       "ask": "What was your MSc thesis about?",
-      "at": [
-        26,
-        -44,
-        64
-      ],
-      "links": [
-        "vlm",
-        "pytorch",
-        "huggingface",
-        "evidence",
-        "python"
-      ]
+      "at": [26, -44, 64],
+      "links": ["multimodal", "pretrained", "training", "evidence", "python"]
     },
     {
       "id": "vehicle-reid",
@@ -55,18 +50,8 @@
       "title": "Vehicle re-identification",
       "body": "Spotting the same vehicle again on a different CCTV camera.",
       "ask": "Tell me about your vehicle re-identification project",
-      "at": [
-        60,
-        -40,
-        -8
-      ],
-      "links": [
-        "metric-learning",
-        "vision-models",
-        "pytorch",
-        "reproducible",
-        "python"
-      ]
+      "at": [60, -40, -8],
+      "links": ["vision", "training", "evaluation", "reproducible", "python"]
     },
     {
       "id": "nlp-hub",
@@ -76,18 +61,8 @@
       "title": "NLP Hub",
       "body": "Sentiment and sarcasm models tested across Australian, Indian and British English, and served in one place.",
       "ask": "Tell me about NLP Hub",
-      "at": [
-        -64,
-        -18,
-        -10
-      ],
-      "links": [
-        "fine-tuning",
-        "huggingface",
-        "docker-flask",
-        "data-stats",
-        "python"
-      ]
+      "at": [-64, -18, -10],
+      "links": ["nlp", "pretrained", "apis", "deployment", "python"]
     },
     {
       "id": "knifehunter",
@@ -97,17 +72,8 @@
       "title": "KnifeHunter",
       "body": "Telling 543 classes of knife apart from their pictures.",
       "ask": "Tell me about KnifeHunter",
-      "at": [
-        -38,
-        -82,
-        6
-      ],
-      "links": [
-        "vision-models",
-        "pytorch",
-        "reproducible",
-        "python"
-      ]
+      "at": [-38, -82, 6],
+      "links": ["vision", "training", "reproducible", "python"]
     },
     {
       "id": "retinal-grading",
@@ -117,18 +83,8 @@
       "title": "Retinal image grading",
       "body": "Grading how severe diabetic retinopathy is from a photo of the back of the eye.",
       "ask": "Tell me about your retinal image grading",
-      "at": [
-        40,
-        -82,
-        2
-      ],
-      "links": [
-        "vision-models",
-        "pytorch",
-        "data-stats",
-        "teamwork",
-        "python"
-      ]
+      "at": [40, -82, 2],
+      "links": ["vision", "training", "classical", "teamwork", "python"]
     },
     {
       "id": "aiware-paper",
@@ -138,542 +94,158 @@
       "title": "LLMs for code documentation",
       "body": "A research article comparing how well five large language models document code.",
       "ask": "Tell me about your research article",
-      "at": [
-        -54,
-        14,
-        14
-      ],
-      "links": [
-        "evidence",
-        "teamwork"
-      ]
-    },
-    {
-      "id": "python",
-      "leads": [
-        "automating",
-        "data-stats"
-      ],
-      "category": "skills",
-      "group": "Languages",
-      "title": "Python",
-      "body": "My main language, for everything from training runs to scripts that save me a chore.",
-      "ask": "What are your skills?",
-      "at": [
-        -6,
-        0,
-        74
-      ]
-    },
-    {
-      "id": "java",
-      "leads": [
-        "games",
-        "editors"
-      ],
-      "category": "skills",
-      "group": "Languages",
-      "title": "Java",
-      "body": "I built FoodTrack for Android with it, and a replica of the game Will Hero with JavaFX.",
-      "ask": "What did you build at IIIT Delhi?",
-      "at": [
-        -48,
-        -22,
-        -32
-      ]
-    },
-    {
-      "id": "sql",
-      "leads": [
-        "web",
-        "docker-flask"
-      ],
-      "category": "skills",
-      "group": "Languages",
-      "title": "SQL",
-      "body": "MySQL, which sits behind FitMatch, my fitness-meets-dating web app.",
-      "ask": "What did you build at IIIT Delhi?",
-      "at": [
-        46,
-        -16,
-        -34
-      ]
-    },
-    {
-      "id": "web",
-      "leads": [
-        "sql",
-        "editors"
-      ],
-      "category": "skills",
-      "group": "Languages",
-      "title": "HTML and CSS",
-      "body": "HTML is where I started coding, in 8th grade. I've since used both on a professor's lab website and on FitMatch, my fitness-meets-dating web app.",
-      "ask": "What did you do at CoSy Labs?",
-      "at": [
-        56,
-        2,
-        -24
-      ]
-    },
-    {
-      "id": "pytorch",
-      "leads": [
-        "vision-models",
-        "git-linux"
-      ],
-      "category": "skills",
-      "group": "Libraries",
-      "title": "PyTorch",
-      "body": "What I build and train models in, with TorchVision and timm alongside. TensorFlow is familiar ground too.",
-      "ask": "What are your skills?",
-      "at": [
-        -8,
-        -72,
-        52
-      ]
-    },
-    {
-      "id": "huggingface",
-      "leads": [
-        "fine-tuning",
-        "vlm"
-      ],
-      "category": "skills",
-      "group": "Libraries",
-      "title": "Hugging Face",
-      "body": "Transformers for the models and PEFT for LoRA. NLP Hub loads its models through Hugging Face pipelines.",
-      "ask": "Tell me about NLP Hub",
-      "at": [
-        -56,
-        -44,
-        30
-      ]
-    },
-    {
-      "id": "data-stats",
-      "leads": [
-        "evidence",
-        "python"
-      ],
-      "category": "skills",
-      "group": "Libraries",
-      "title": "Data and statistics",
-      "body": "NumPy, pandas, scikit-learn, LightGBM, statsmodels and Matplotlib, for preparing data and checking results.",
-      "ask": "What are your skills?",
-      "at": [
-        34,
-        -68,
-        46
-      ]
-    },
-    {
-      "id": "vision-models",
-      "leads": [
-        "metric-learning",
-        "robotics"
-      ],
-      "category": "skills",
-      "group": "Methods",
-      "title": "CNNs and transformers",
-      "body": "I've worked with CNNs like EfficientNet, ResNet, ConvNeXt, MobileNet and VGG, and with vision transformers like DeiT and Swin.",
-      "ask": "Tell me about KnifeHunter",
-      "at": [
-        6,
-        -94,
-        32
-      ]
-    },
-    {
-      "id": "metric-learning",
-      "leads": [
-        "evidence",
-        "vision-models"
-      ],
-      "category": "skills",
-      "group": "Methods",
-      "title": "Metric learning",
-      "body": "Teaching a model what counts as similar, using triplet loss, so it can recognise the same thing when it sees it again.",
-      "ask": "Tell me about your vehicle re-identification project",
-      "at": [
-        58,
-        -58,
-        22
-      ]
-    },
-    {
-      "id": "fine-tuning",
-      "leads": [
-        "huggingface",
-        "reproducible"
-      ],
-      "category": "skills",
-      "group": "Methods",
-      "title": "Fine-tuning",
-      "body": "BERT-style models like RoBERTa and DistilBERT, and small LLMs with LoRA.",
-      "ask": "Tell me about NLP Hub",
-      "at": [
-        -60,
-        -50,
-        2
-      ]
-    },
-    {
-      "id": "vlm",
-      "leads": [
-        "creative",
-        "vision-models"
-      ],
-      "category": "skills",
-      "group": "Methods",
-      "title": "Vision-language models",
-      "body": "I've worked with OpenCLIP, InternVL2.5 and Qwen2.5-VL, models that take in pictures and words together.",
-      "ask": "What was your MSc thesis about?",
-      "at": [
-        50,
-        -30,
-        50
-      ]
-    },
-    {
-      "id": "agents",
-      "leads": [
-        "automating",
-        "docker-flask"
-      ],
-      "category": "skills",
-      "group": "Methods",
-      "title": "LLM agents and RAG",
-      "body": "LangGraph workflows, MCP tools, retrieval over real documents, and guardrails. LiteLLM and Ollama for running the models.",
-      "ask": "What did you do at the data resilience startup?",
-      "at": [
-        44,
-        34,
-        -6
-      ]
-    },
-    {
-      "id": "docker-flask",
-      "leads": [
-        "agents",
-        "git-linux"
-      ],
-      "category": "skills",
-      "group": "Tools",
-      "title": "Docker and APIs",
-      "body": "FastAPI and Flask for the API, PostgreSQL for the data and MLflow for tracking. NLP Hub runs as a Dockerised Flask dashboard.",
-      "ask": "Tell me about NLP Hub",
-      "at": [
-        -44,
-        6,
-        48
-      ]
-    },
-    {
-      "id": "git-linux",
-      "leads": [
-        "reproducible",
-        "docker-flask"
-      ],
-      "category": "skills",
-      "group": "Tools",
-      "title": "Git and Linux",
-      "body": "Git for version control, conda for environments and Linux GPU servers for training.",
-      "ask": "What are your skills?",
-      "at": [
-        14,
-        44,
-        46
-      ]
-    },
-    {
-      "id": "editors",
-      "leads": [
-        "web",
-        "automating"
-      ],
-      "category": "skills",
-      "group": "Tools",
-      "title": "VS Code and friends",
-      "body": "VS Code, Jupyter, Claude Code and Codex for code, Android Studio for apps and Figma for design.",
-      "ask": "What are your skills?",
-      "at": [
-        18,
-        64,
-        10
-      ]
+      "at": [-54, 14, 14],
+      "links": ["evidence", "teamwork"]
     },
     {
       "id": "mentoring",
-      "leads": [
-        "emotional",
-        "teamwork"
-      ],
-      "category": "skills",
-      "group": "Soft skills",
+      "leads": ["emotional", "teamwork"],
+      "category": "soft",
       "title": "Mentoring and teaching",
       "body": "I mentored first-year students at IIIT Delhi, and taught computer science to school students with the Sampooran Saksharta NGO.",
       "ask": "Have you done any volunteering or mentoring?",
-      "at": [
-        58,
-        14,
-        6
-      ]
+      "at": [58, 14, 6]
     },
     {
       "id": "teamwork",
-      "leads": [
-        "organising",
-        "mentoring"
-      ],
-      "category": "skills",
-      "group": "Soft skills",
+      "leads": ["organising", "mentoring"],
+      "category": "soft",
       "title": "Working in a team",
       "body": "I wrote a research article with four co-authors, and graded retinal images as part of a student group.",
       "ask": "Tell me about your research article",
-      "at": [
-        -58,
-        -6,
-        28
-      ]
+      "at": [-58, -6, 28]
     },
     {
       "id": "organising",
-      "leads": [
-        "teamwork",
-        "travel"
-      ],
-      "category": "skills",
-      "group": "Soft skills",
+      "leads": ["teamwork", "travel"],
+      "category": "soft",
       "title": "Organising events",
       "body": "I helped organise and host two events at the IIIT Delhi cultural fest.",
       "ask": "Have you done any volunteering or mentoring?",
-      "at": [
-        62,
-        -10,
-        24
-      ]
+      "at": [62, -10, 24]
     },
     {
       "id": "logical",
-      "leads": [
-        "emotional",
-        "evidence"
-      ],
+      "leads": ["emotional", "evidence"],
       "category": "approach",
       "title": "Logical thinking",
       "body": "My first approach is a logical and analytical one. How best to solve a problem and why it exists in the first place.",
-      "at": [
-        -42,
-        38,
-        18
-      ]
+      "at": [-42, 38, 18]
     },
     {
       "id": "emotional",
-      "leads": [
-        "psychology",
-        "mentoring"
-      ],
+      "leads": ["psychology", "mentoring"],
       "category": "approach",
       "title": "Emotional thinking",
       "body": "If that fails, I try to understand the problem from an emotional perspective. How does it affect people and what are their needs?",
-      "at": [
-        -30,
-        60,
-        -4
-      ]
+      "at": [-30, 60, -4]
     },
     {
       "id": "creative",
-      "leads": [
-        "reading",
-        "logical"
-      ],
+      "leads": ["reading", "logical"],
       "category": "approach",
       "title": "Creative thinking",
       "body": "If the logical and emotional approaches don't work, I try to think outside the box. What are some unconventional solutions that might work?",
-      "at": [
-        -28,
-        26,
-        54
-      ]
+      "at": [-28, 26, 54]
     },
     {
       "id": "evidence",
-      "leads": [
-        "reproducible",
-        "data-stats"
-      ],
+      "leads": ["reproducible", "logical"],
       "category": "approach",
       "title": "Evidence over hunches",
       "body": "I care about proper evaluation: ablations, calibration and significance tests. If a simpler setup does just as well, I want to know.",
       "ask": "What was your MSc thesis about?",
-      "at": [
-        40,
-        40,
-        20
-      ]
+      "at": [40, 40, 20]
     },
     {
       "id": "reproducible",
-      "leads": [
-        "evidence",
-        "git-linux"
-      ],
+      "leads": ["evidence", "automating"],
       "category": "approach",
       "title": "Reproducible runs",
       "body": "I change one thing at a time and keep every run repeatable, so I can say what made the difference.",
       "ask": "Tell me about your vehicle re-identification project",
-      "at": [
-        30,
-        20,
-        56
-      ]
+      "at": [30, 20, 56]
     },
     {
       "id": "robotics",
-      "leads": [
-        "electronics",
-        "automating"
-      ],
+      "leads": ["electronics", "automating"],
       "category": "hobbies",
       "title": "Robotics",
       "body": "When the world has advanced to the point that JARVIS is a reality, why not build an Iron Man suit?",
       "ask": "What do you do for fun?",
-      "at": [
-        -49,
-        -55,
-        -34
-      ]
+      "at": [-49, -55, -34]
     },
     {
       "id": "electronics",
-      "leads": [
-        "robotics",
-        "python"
-      ],
+      "leads": ["robotics", "automating"],
       "category": "hobbies",
       "title": "Electronics and IoT",
       "body": "I got my LED strip talking to my computer over Bluetooth, then built my own app to control it.",
       "ask": "What do you do for fun?",
-      "at": [
-        -32,
-        -80,
-        -36
-      ]
+      "at": [-32, -80, -36]
     },
     {
       "id": "games",
-      "leads": [
-        "logical",
-        "reading"
-      ],
+      "leads": ["logical", "reading"],
       "category": "hobbies",
       "title": "Video games",
       "body": "If I'm not coding, I'm probably gaming. I love games that challenge my strategic thinking. Lately it's been Clair Obscur: Expedition 33 and Manor Lords.",
       "ask": "What do you do for fun?",
-      "at": [
-        -12,
-        -84,
-        -30
-      ]
+      "at": [-12, -84, -30]
     },
     {
       "id": "reading",
-      "leads": [
-        "psychology",
-        "creative"
-      ],
+      "leads": ["psychology", "creative"],
       "category": "hobbies",
       "title": "Reading",
       "body": "Give me a good book and some quiet.",
       "ask": "What do you do for fun?",
-      "at": [
-        -24,
-        -72,
-        -54
-      ]
+      "at": [-24, -72, -54]
     },
     {
       "id": "neurology",
-      "leads": [
-        "psychology",
-        "vision-models"
-      ],
+      "leads": ["psychology", "robotics"],
       "category": "hobbies",
       "title": "Neurology",
       "body": "How a brain works, from single neurons to whole thoughts.",
       "ask": "What do you do for fun?",
-      "at": [
-        6,
-        -84,
-        -40
-      ]
+      "at": [6, -84, -40]
     },
     {
       "id": "psychology",
-      "leads": [
-        "emotional",
-        "neurology"
-      ],
+      "leads": ["emotional", "neurology"],
       "category": "hobbies",
       "title": "Human psychology",
       "body": "Why people think, feel and act the way they do.",
       "ask": "What do you do for fun?",
-      "at": [
-        42,
-        -74,
-        -52
-      ]
+      "at": [42, -74, -52]
     },
     {
       "id": "skies",
-      "leads": [
-        "travel",
-        "vlm"
-      ],
+      "leads": ["travel", "creative"],
       "category": "hobbies",
       "title": "Pretty skies",
       "body": "I take photos of them. The pinkish hue at sunset is my favourite.",
       "ask": "What are your interests and hobbies?",
-      "at": [
-        28,
-        -84,
-        -36
-      ]
+      "at": [28, -84, -36]
     },
     {
       "id": "travel",
-      "leads": [
-        "skies",
-        "organising"
-      ],
+      "leads": ["skies", "organising"],
       "category": "hobbies",
       "title": "Travelling",
       "body": "Scotland, the UAE, Singapore, Malaysia, Thailand, Indonesia and Hong Kong so far.",
       "ask": "What are your interests and hobbies?",
-      "at": [
-        46,
-        -60,
-        -40
-      ]
+      "at": [46, -60, -40]
     },
     {
       "id": "automating",
-      "leads": [
-        "python",
-        "agents"
-      ],
+      "leads": ["electronics", "reproducible"],
       "category": "hobbies",
       "title": "Automating chores",
       "body": "I like scripting away the mundane. I'm always chasing the most efficient way to do things.",
       "ask": "What are your interests and hobbies?",
-      "at": [
-        22,
-        -70,
-        -55
-      ]
+      "at": [22, -70, -55]
     }
   ]
 }

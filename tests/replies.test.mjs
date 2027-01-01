@@ -31,7 +31,7 @@ for (const [group, questions] of Object.entries(groups)) {
 
 const ids = new Set(replies.map((r) => r.id))
 const broken = replies.flatMap((r) => r.next.filter((n) => !ids.has(n)).map((n) => `${r.id} -> ${n}`))
-const brain = read('../src/data/brain-nodes.json')
+const brain = [read('../src/data/brain-nodes.json'), read('../src/data/skills.json')]
 const asks = [...new Set(JSON.stringify(brain).match(/"ask":"[^"]+"/g).map((s) => s.slice(7, -1)))]
 const lost = asks.filter((q) => !(match(q)[0]?.score >= SURE))
 if (broken.length) console.log('Follow-ups that point nowhere:', broken)

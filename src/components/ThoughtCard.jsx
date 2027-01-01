@@ -22,7 +22,7 @@ function Related({ label, nodes, onPick }) {
 
 export default function ThoughtCard({ node, category, linked, leads, onPick, onFollow, onShow, onClose, onAsk }) {
   const lobe = node.lobe ?? category.lobe
-  const where = node.group ?? (lobe === 'Cerebellum' ? lobe : `${lobe} lobe`)
+  const where = node.group ?? (!lobe || lobe === 'Cerebellum' ? (lobe ?? category.label) : `${lobe} lobe`)
   return (
     <article
       className="animate-[rise_400ms_var(--ease-out-soft)] rounded-2xl border border-rust bg-night/85 p-5 backdrop-blur-md sm:p-6"
@@ -39,7 +39,7 @@ export default function ThoughtCard({ node, category, linked, leads, onPick, onF
         {where + (node.why ? `, ${node.why}` : '')}
       </p>
       <p className="mt-3 text-[16px] text-bone/90">{node.body}</p>
-      <Related label="Draws on" nodes={linked} onPick={onPick} />
+      <Related label={node.category === 'skills' ? 'Used in' : 'Draws on'} nodes={linked} onPick={onPick} />
       <Related label="Which makes me think of" nodes={leads} onPick={onFollow} />
       <div className="mt-4 flex items-center justify-between gap-4">
         {node.ask ? (

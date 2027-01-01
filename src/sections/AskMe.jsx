@@ -7,6 +7,7 @@ import { CLOSE, SURE, createMatcher } from '../lib/replies'
 import { looksLikeJob, matchJob } from '../lib/match'
 import Host from '../components/Host'
 import { SendIcon } from '../components/Icons'
+import { useSeen } from '../lib/seen'
 
 const normalise = (s) => s.toLowerCase().replace(/[^a-z0-9 ]/g, '').trim()
 const usable = replies.filter((r) => filled(r.a))
@@ -346,23 +347,7 @@ export default function AskMe({ question, onProject }) {
   const [pose, setPose] = useState('idle')
   const root = useRef(null)
 
-  // Fades in as the brain fades out, and out again as the sun sets on Doha.
-  useEffect(() => {
-    const el = root.current
-    const update = () => {
-      const h = window.innerHeight
-      const { top, bottom } = el.getBoundingClientRect()
-      const seen = Math.min(1, Math.max(0, Math.min((h * 0.8 - top) / (h * 0.4), (bottom - h * 0.12) / (h * 0.33))))
-      el.style.setProperty('--seen', seen.toFixed(3))
-    }
-    update()
-    window.addEventListener('scroll', update, { passive: true })
-    window.addEventListener('resize', update)
-    return () => {
-      window.removeEventListener('scroll', update)
-      window.removeEventListener('resize', update)
-    }
-  }, [])
+  useSeen(root)
 
   return (
     <section ref={root} id="ask" className="relative" aria-labelledby="ask-title">
