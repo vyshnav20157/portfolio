@@ -4,7 +4,6 @@ import { DownloadIcon, GitHubIcon, LinkedInIcon, MailIcon } from './Icons'
 
 const sections = [
   { href: '#top', label: 'Brain' },
-  { href: '#skills', label: 'Skills' },
   { href: '#ask', label: 'Ask my bot' },
   { href: '#journey', label: 'About me' },
 ]

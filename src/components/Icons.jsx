@@ -54,9 +54,3 @@ export const SendIcon = (p) => (
     <path d="M5 12h14M13 6l6 6-6 6" />
   </svg>
 )
-
-export const PlusIcon = (p) => (
-  <svg {...base} {...p}>
-    <path d="M12 5v14M5 12h14" />
-  </svg>
-)

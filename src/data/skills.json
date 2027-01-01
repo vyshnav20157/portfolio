@@ -13,17 +13,20 @@
       {
         "id": "sql",
         "title": "SQL",
-        "note": "MySQL, which sits behind FitMatch, my fitness-meets-dating web app."
+        "note": "MySQL, which sits behind FitMatch, my fitness-meets-dating web app.",
+        "at": [46, -16, -34]
       },
       {
         "id": "java",
         "title": "Java",
-        "note": "I built FoodTrack for Android with it, and a replica of the game Will Hero with JavaFX."
+        "note": "I built FoodTrack for Android with it, and a replica of the game Will Hero with JavaFX.",
+        "at": [-48, -22, -32]
       },
       {
         "id": "web",
         "title": "HTML and CSS",
-        "note": "HTML is where I started coding, in 8th grade. I've since used both on a professor's lab website and on FitMatch."
+        "note": "HTML is where I started coding, in 8th grade. I've since used both on a professor's lab website and on FitMatch.",
+        "at": [56, 2, -24]
       }
     ]
   },
@@ -52,14 +55,16 @@
         "id": "llm-apps",
         "title": "Building LLM apps",
         "items": ["LangGraph", "LiteLLM", "Ollama"],
-        "note": "For connecting language models into a workflow, and for running them."
+        "note": "For connecting language models into a workflow, and for running them.",
+        "at": [-28, 26, 54]
       },
       {
         "id": "data",
         "title": "Preparing data",
         "items": ["NumPy", "pandas", "Matplotlib"],
         "note": "For cleaning data and seeing what's in it before any training starts.",
-        "used": ["nlp-hub", "retinal-grading"]
+        "used": ["nlp-hub", "retinal-grading"],
+        "at": [12, -40, 70]
       },
       {
         "id": "classical",
@@ -115,13 +120,15 @@
         "id": "agents",
         "title": "LLM agents",
         "items": ["Agent workflows", "MCP tools", "Guardrails"],
-        "note": "Language models that use tools to work through a problem, and ask a person before changing anything."
+        "note": "Language models that use tools to work through a problem, and ask a person before changing anything.",
+        "at": [44, 34, -6]
       },
       {
         "id": "rag",
-        "title": "Retrieval-augmented generation (RAG)",
+        "title": "Retrieval (RAG)",
         "items": ["Document retrieval", "Hybrid search"],
-        "note": "So a language model answers from real documents instead of guessing."
+        "note": "Retrieval-augmented generation, so a language model answers from real documents instead of guessing.",
+        "at": [-42, 38, 18]
       },
       {
         "id": "evaluation",
@@ -141,13 +148,15 @@
         "id": "version-control",
         "title": "Version control",
         "items": ["Git", "GitHub"],
-        "note": "For keeping every change I make, and sharing the code."
+        "note": "For keeping every change I make, and sharing the code.",
+        "at": [14, 44, 46]
       },
       {
         "id": "experiments",
         "title": "Running experiments",
         "items": ["Linux GPU servers", "conda", "MLflow"],
-        "note": "Where the training runs, and how I keep track of it."
+        "note": "Where the training runs, and how I keep track of it.",
+        "at": [62, -10, 24]
       },
       {
         "id": "deployment",
@@ -162,23 +171,27 @@
         "id": "databases",
         "title": "Databases",
         "items": ["MySQL", "PostgreSQL"],
-        "note": "MySQL sits behind FitMatch. I've used PostgreSQL with FastAPI."
+        "note": "MySQL sits behind FitMatch. I've used PostgreSQL with FastAPI.",
+        "at": [40, -82, 2]
       },
       {
         "id": "editors",
         "title": "Code editors",
         "items": ["VS Code", "Jupyter", "Android Studio"],
-        "note": "Jupyter for notebooks, and Android Studio for building apps like FoodTrack."
+        "note": "Jupyter for notebooks, and Android Studio for building apps like FoodTrack.",
+        "at": [18, 64, 10]
       },
       {
         "id": "assistants",
         "title": "AI coding assistants",
-        "items": ["Claude Code", "Codex"]
+        "items": ["Claude Code", "Codex"],
+        "at": [-30, 60, -4]
       },
       {
         "id": "design",
         "title": "Design",
-        "items": ["Figma"]
+        "items": ["Figma"],
+        "at": [-38, -82, 6]
       }
     ]
   }

@@ -1,13 +1,15 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import brain from '../data/brain-nodes.json'
+import skills from '../data/skills.json'
 import site from '../data/site.json'
 import ShowMe from '../components/ShowMe'
 import ThoughtCard from '../components/ThoughtCard'
 
 const byCategory = Object.fromEntries(brain.categories.map((c) => [c.id, c]))
-const modeOf = (n) => (n.category === 'projects' || n.category === 'skills' ? 'projects' : 'brain')
+const modeOf = (n) => (n.category === 'projects' || n.category === 'skills' ? n.category : 'brain')
 const MODES = [
   { id: 'projects', label: 'Projects', hint: 'Click a project to see what it draws on.' },
+  { id: 'skills', label: 'Skills', hint: "Click a skill to see what's under it." },
   { id: 'brain', label: 'Pick my brain', hint: 'Drag to turn it. Click a glowing node to look inside.' },
 ]
 
@@ -37,16 +39,18 @@ function useDrag(stage) {
   }
 }
 
+const headers = skills.map((g) => g.header)
+
 // The nodes of one category.
-function NodeList({ nodes, picked, onPick, className = '' }) {
+function NodeList({ nodes, picked, onPick, roomy = false, className = '' }) {
   return (
-    <ul className={`flex flex-wrap gap-x-4 short:gap-x-3 ${className}`}>
+    <ul className={`flex flex-wrap ${roomy ? 'gap-x-5' : 'gap-x-4 short:gap-x-3'} ${className}`}>
       {nodes.map((n) => (
         <li key={n.id}>
           <button
             onClick={() => onPick(n)}
             aria-pressed={picked === n.id}
-            className={`py-1 text-left text-[15px] underline-offset-4 hover:text-bone hover:underline lg:py-px lg:text-sm short:block short:py-0 short:text-[13px] short:leading-[1.45] ${
+            className={`py-1 text-left text-[15px] underline-offset-4 hover:text-bone hover:underline ${roomy ? 'lg:py-0.5 short:block short:py-0 short:text-sm' : 'lg:py-px lg:text-sm short:block short:py-0 short:text-[13px] short:leading-[1.45]'} ${
               picked === n.id ? 'text-bone underline' : 'text-ash'
             }`}
           >
@@ -64,12 +68,11 @@ const colored = (ids = [], nodes) =>
     .filter(Boolean)
     .map((n) => ({ ...n, color: byCategory[n.category].color }))
 
-const unique = (list) => [...new Map(list.map((n) => [n.id, n])).values()]
-
 export default function Brain({ canvasRef, nodes, stage, listeners, opened, onAsk }) {
   const [mode, setMode] = useState('brain')
   const [group, setGroup] = useState(null)
   const [picked, setPicked] = useState(null)
+  const [header, setHeader] = useState(headers[0]) // phones show one group of skills at a time
   const [cameFrom, setCameFrom] = useState(null) // the thought that led to this one
   const [showing, setShowing] = useState(false)
   const hubs = useRef({})
@@ -84,7 +87,7 @@ export default function Brain({ canvasRef, nodes, stage, listeners, opened, onAs
   const linked = useMemo(() => colored(node?.links, nodes), [node, nodes])
   const leads = useMemo(() => colored(node?.leads, nodes), [node, nodes])
   const [origin] = useMemo(() => colored(cameFrom ? [cameFrom] : [], nodes), [cameFrom, nodes])
-  const shown = useMemo(() => unique([...nodes.filter((n) => n.category !== 'skills' && modeOf(n) === mode), ...(node ? [node] : []), ...linked]), [nodes, mode, node, linked])
+  const shown = useMemo(() => [...nodes.filter((n) => modeOf(n) === mode), ...linked], [nodes, mode, linked])
   const categories = brain.categories.filter((c) => c.id !== 'projects' && c.id !== 'skills' && nodes.some((n) => n.category === c.id))
 
   useEffect(() => {
@@ -98,7 +101,7 @@ export default function Brain({ canvasRef, nodes, stage, listeners, opened, onAs
       stage.focus({ id: node.id, color: c.color, links: linked.map(({ id, color }) => ({ id, color })), from: origin, avoid })
     }
     else if (c?.lobe) stage.focus({ lobe: c.lobe, color: c.color, ids: nodes.filter((n) => n.category === c.id).map((n) => n.id) })
-    else stage.focus({ tour: Boolean(c) || mode === 'projects' })
+    else stage.focus({ tour: Boolean(c) || mode !== 'brain' })
   }, [stage, mode, group, node, linked, origin, nodes])
 
   // Scrolling on fades the brain, its nodes and the text together as they move up.
@@ -181,6 +184,7 @@ export default function Brain({ canvasRef, nodes, stage, listeners, opened, onAs
     setMode(modeOf(n))
     setGroup(n.category)
     setPicked(n.id)
+    if (n.category === 'skills') setHeader(n.group)
   }
   const choose = (id) => {
     setMode(id)
@@ -220,7 +224,7 @@ export default function Brain({ canvasRef, nodes, stage, listeners, opened, onAs
     />
   )
   const projects = nodes.filter((n) => n.category === 'projects')
-  const inGroup = nodes.filter((n) => n.category === (mode === 'projects' ? 'projects' : group))
+  const inGroup = nodes.filter((n) => (mode === 'skills' ? n.group === header : n.category === (mode === 'projects' ? 'projects' : group)))
 
   return (
     <section
@@ -247,7 +251,7 @@ export default function Brain({ canvasRef, nodes, stage, listeners, opened, onAs
                   tabIndex={-1}
                   className="hub"
                   data-on={picked === n.id}
-                  data-near={picked === n.id || isLinked || (linked.length || origin ? false : mode === 'projects' || group === n.category)}
+                  data-near={picked === n.id || isLinked || (linked.length || origin ? false : mode !== 'brain' || group === n.category)}
                   data-dim={linked.length > 0 || origin ? picked !== n.id && !isLinked : group !== null && group !== n.category}
                   style={{ '--c': byCategory[n.category].color }}
                   onClick={() => pick(n)}
@@ -271,14 +275,14 @@ export default function Brain({ canvasRef, nodes, stage, listeners, opened, onAs
         </header>
 
         <div className="lg:mt-9 short:mt-7">
-          <div ref={options} className="wake pointer-events-auto max-w-[26rem] lg:max-w-[30rem]" style={{ '--i': 3 }}>
-            <div className="flex gap-7" role="group" aria-label="What to look at in the brain">
+          <div ref={options} className={`wake pointer-events-auto max-w-[26rem] ${mode === 'skills' ? 'lg:max-w-[33rem]' : 'lg:max-w-[30rem]'}`} style={{ '--i': 3 }}>
+            <div className="flex gap-5 sm:gap-7" role="group" aria-label="What to look at in the brain">
               {MODES.map((m) => (
                 <button
                   key={m.id}
                   onClick={() => choose(m.id)}
                   aria-pressed={mode === m.id}
-                  className={`border-b-2 pb-1.5 font-serif text-2xl font-light transition-colors duration-300 ${
+                  className={`border-b-2 whitespace-nowrap pb-1.5 font-serif text-[clamp(1.25rem,5.6vw,1.5rem)] font-light transition-colors duration-300 ${
                     mode === m.id ? 'border-ember text-bone' : 'border-transparent text-ash hover:text-bone'
                   }`}
                 >
@@ -308,6 +312,37 @@ export default function Brain({ canvasRef, nodes, stage, listeners, opened, onAs
                   </li>
                 ))}
               </ul>
+            ) : mode === 'skills' ? (
+              <>
+                <dl className="mt-3 hidden lg:block">
+                  {headers.map((h) => (
+                    <div key={h} className="grid grid-cols-[6rem_1fr] gap-x-4 border-t border-rust py-2.5 last:border-b short:py-2">
+                      <dt className="font-serif text-lg font-light leading-6 short:text-[17px]">{h}</dt>
+                      <dd>
+                        <NodeList roomy nodes={nodes.filter((n) => n.group === h)} picked={picked} onPick={(n) => pick(n)} />
+                      </dd>
+                    </div>
+                  ))}
+                </dl>
+                <div className={`-mx-5 mt-3 gap-2 overflow-x-auto px-5 pb-1 [scrollbar-width:none] sm:-mx-8 sm:px-8 lg:hidden ${picked ? 'hidden' : 'flex'}`}>
+                  {headers.map((h) => (
+                    <button
+                      key={h}
+                      onClick={(e) => {
+                        setPicked(null)
+                        setHeader(h)
+                        e.currentTarget.scrollIntoView({ block: 'nearest', inline: 'center', behavior: 'smooth' })
+                      }}
+                      aria-pressed={header === h}
+                      className={`shrink-0 whitespace-nowrap rounded-full border px-4 py-2 text-[15px] transition-colors duration-300 ${
+                        header === h ? 'border-bone bg-bone text-night' : 'border-rust bg-night/70 text-ash'
+                      }`}
+                    >
+                      {h}
+                    </button>
+                  ))}
+                </div>
+              </>
             ) : (
               <ul className="-mx-5 mt-3 flex gap-2 overflow-x-auto px-5 pb-1 [scrollbar-width:none] sm:-mx-8 sm:px-8 lg:mx-0 lg:block lg:overflow-visible lg:px-0">
                 {categories.map((c) => {

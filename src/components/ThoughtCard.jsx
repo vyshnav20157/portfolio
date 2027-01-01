@@ -38,7 +38,16 @@ export default function ThoughtCard({ node, category, linked, leads, onPick, onF
         <span className="mt-1.5 h-2 w-2 shrink-0 rounded-full" style={{ background: category.color }} aria-hidden />
         {where + (node.why ? `, ${node.why}` : '')}
       </p>
-      <p className="mt-3 text-[16px] text-bone/90">{node.body}</p>
+      {node.items && (
+        <ul className="mt-3 flex flex-wrap gap-1.5">
+          {node.items.map((i) => (
+            <li key={i} className="rounded-full border border-rust bg-coal px-3 py-0.5 text-[15px]">
+              {i}
+            </li>
+          ))}
+        </ul>
+      )}
+      {node.body && <p className="mt-3 text-[16px] text-bone/90">{node.body}</p>}
       <Related label={node.category === 'skills' ? 'Used in' : 'Draws on'} nodes={linked} onPick={onPick} />
       <Related label="Which makes me think of" nodes={leads} onPick={onFollow} />
       <div className="mt-4 flex items-center justify-between gap-4">
